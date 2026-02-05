@@ -1,0 +1,2530 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeandEmp — Империя в твоём кармане</title>
+    <style>
+        :root {
+            --bg-body: #667eea;
+            --bg-app: rgba(255,255,255,0.95);
+            --bg-header: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-card: #ffffff;
+            --bg-card-hover-shadow: rgba(102,126,234,0.2);
+            --bg-content: #f5f7fa;
+            --text-primary: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --text-card: #555;
+            --chat-item-bg: #ffffff;
+            --chat-item-hover: rgba(102,126,234,0.06);
+            --chat-msg-bg: #ffffff;
+            --chat-msg-sent: linear-gradient(135deg, #667eea, #764ba2);
+            --chat-msg-sent-color: #fff;
+            --nav-tab-bg: rgba(102,126,234,0.1);
+            --nav-tab-color: #667eea;
+            --stat-bg: #ffffff;
+            --video-info-bg: #ffffff;
+            --tag-bg: linear-gradient(135deg, #667eea20, #764ba220);
+            --tag-color: #667eea;
+            --scrollbar-track: transparent;
+            --overlay-bg: #ffffff;
+            --panel-bg: #ffffff;
+            --panel-border: #eee;
+            --input-bg: #f0f2f5;
+            --input-border: #ddd;
+            --input-text: #2c3e50;
+        }
+
+    [data-theme="dark"],
+    body[data-theme="dark"] .chat-room,
+    body[data-theme="dark"] .settings-panel {
+        --bg-app: rgba(30,30,40,0.97);
+        --bg-content: #1a1a24;
+        --bg-card: #24242f;
+        --bg-card-hover-shadow: rgba(102,126,234,0.25);
+        --text-primary: #eee;
+        --text-secondary: #8a8a9a;
+        --text-card: #bbb;
+        --chat-item-bg: #24242f;
+        --chat-item-hover: rgba(102,126,234,0.12);
+        --chat-msg-bg: #24242f;
+        --nav-tab-bg: rgba(102,126,234,0.18);
+        --nav-tab-color: #a5b8ff;
+        --stat-bg: #2a2a38;
+        --video-info-bg: #24242f;
+        --tag-bg: linear-gradient(135deg, rgba(102,126,234,0.2), rgba(118,75,162,0.2));
+        --tag-color: #a5b8ff;
+        --scrollbar-track: #1a1a24;
+        --overlay-bg: #1e1e28;
+        --panel-bg: #24242f;
+        --panel-border: #333;
+        --input-bg: #2a2a38;
+        --input-border: #444;
+        --input-text: #eee;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: var(--text-primary);
+        overflow: hidden;
+        height: 100vh;
+        transition: background 0.4s;
+    }
+
+    #particleCanvas {
+        position:fixed; top:0; left:0; width:100%; height:100%;
+        z-index:0; opacity:0.3; pointer-events:none;
+    }
+
+    /* ============ APP CONTAINER ============ */
+    .app-container {
+        position:relative; z-index:1;
+        max-width:430px; height:100vh;
+        margin:0 auto;
+        background: var(--bg-app);
+        backdrop-filter:blur(20px);
+        display:flex; flex-direction:column;
+        box-shadow: 0 0 60px rgba(0,0,0,0.3);
+        transition: background 0.4s;
+    }
+
+    /* ============ HEADER ============ */
+    .app-header {
+        background: var(--bg-header);
+        color:#fff;
+        padding:1.4rem 1.5rem 1rem;
+        border-radius:0 0 24px 24px;
+        box-shadow:0 4px 20px rgba(102,126,234,0.3);
+    }
+    .header-top {
+        display:flex; justify-content:space-between; align-items:center;
+        margin-bottom:0.9rem;
+    }
+    .app-logo {
+        display:flex; align-items:center; gap:0.6rem;
+        font-size:1.45rem; font-weight:700;
+    }
+    .logo-icon { 
+        font-size:1.9rem; 
+        animation:pulse 2s infinite; 
+        cursor:pointer;
+        transition:transform 0.2s;
+    }
+    .logo-icon:hover { transform:scale(1.15); }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+
+    .year-badge {
+        background:rgba(255,255,255,0.2);
+        padding:0.35rem 0.75rem; border-radius:12px;
+        font-size:0.88rem; font-weight:600;
+        backdrop-filter:blur(10px);
+    }
+
+    /* Profile btn */
+    .profile-btn {
+        width:38px; height:38px; border-radius:50%;
+        background:rgba(255,255,255,0.25);
+        border:2px solid rgba(255,255,255,0.5);
+        display:flex; align-items:center; justify-content:center;
+        font-size:1.3rem; cursor:pointer;
+        transition:background 0.2s, transform 0.2s;
+    }
+    .profile-btn:hover { background:rgba(255,255,255,0.38); transform:scale(1.08); }
+
+    .search-bar {
+        background:rgba(255,255,255,0.2);
+        border:1px solid rgba(255,255,255,0.3);
+        border-radius:14px; padding:0.65rem 1rem;
+        color:#fff; width:100%; font-size:0.93rem; outline:none;
+        transition:all 0.3s;
+    }
+    .search-bar::placeholder { color:rgba(255,255,255,0.7); }
+    .search-bar:focus { background:rgba(255,255,255,0.3); border-color:rgba(255,255,255,0.55); }
+
+    /* ============ NAV TABS ============ */
+    .nav-tabs {
+        display:flex; overflow-x:auto; gap:0.45rem;
+        padding:0.85rem 1rem 0; scrollbar-width:none;
+        -ms-overflow-style:none;
+        background: var(--bg-app);
+        transition: background 0.4s;
+    }
+    .nav-tabs::-webkit-scrollbar { display:none; }
+
+    .nav-tab {
+        flex-shrink:0; padding:0.6rem 1.1rem;
+        background: var(--nav-tab-bg);
+        border:none; border-radius:18px;
+        font-size:0.87rem; font-weight:600;
+        color: var(--nav-tab-color);
+        cursor:pointer; transition:all 0.3s; white-space:nowrap;
+    }
+    .nav-tab.active {
+        background:linear-gradient(135deg,#667eea,#764ba2);
+        color:#fff; box-shadow:0 4px 14px rgba(102,126,234,0.4);
+    }
+    .nav-tab:hover { transform:translateY(-2px); }
+
+    /* ============ CONTENT ============ */
+    .content-area {
+        flex:1; overflow-y:auto; padding:0.9rem;
+        background: var(--bg-content);
+        transition: background 0.4s;
+    }
+    .content-section { display:none; animation:fadeIn 0.35s ease; }
+    .content-section.active { display:block; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ============ CARDS ============ */
+    .card {
+        background: var(--bg-card);
+        border-radius:18px; padding:1.1rem;
+        margin-bottom:0.9rem;
+        box-shadow:0 3px 12px rgba(0,0,0,0.08);
+        transition:all 0.3s; cursor:pointer;
+    }
+    .card:hover { transform:translateY(-3px); box-shadow:0 7px 22px var(--bg-card-hover-shadow); }
+
+    .card-header { display:flex; align-items:center; gap:0.9rem; margin-bottom:0.7rem; }
+    .card-icon { font-size:2.3rem; flex-shrink:0; }
+    .card-title { font-size:1.05rem; font-weight:700; color:var(--text-primary); margin-bottom:0.15rem; }
+    .card-subtitle { font-size:0.82rem; color:var(--text-secondary); }
+    .card-content { font-size:0.92rem; line-height:1.55; color:var(--text-card); }
+
+    .card-tags { display:flex; gap:0.45rem; margin-top:0.7rem; flex-wrap:wrap; }
+    .tag {
+        background: var(--tag-bg);
+        padding:0.25rem 0.7rem; border-radius:11px;
+        font-size:0.73rem; color:var(--tag-color); font-weight:600;
+    }
+    .tag.hot { background:linear-gradient(135deg,#ff6b6b,#ee5a6f); color:#fff; }
+    .tag.new { background:linear-gradient(135deg,#4ecdc4,#44a08d); color:#fff; }
+
+    /* ============ CITY CARDS ============ */
+    .city-card {
+        background:linear-gradient(135deg,rgba(102,126,234,0.08),rgba(118,75,162,0.08));
+        border:2px solid rgba(102,126,234,0.18);
+    }
+    [data-theme="dark"] .city-card {
+        background:linear-gradient(135deg,rgba(102,126,234,0.14),rgba(118,75,162,0.14));
+        border-color:rgba(102,126,234,0.28);
+    }
+
+    .city-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:0.7rem; margin-top:0.85rem; }
+    .stat { text-align:center; padding:0.5rem; background:var(--stat-bg); border-radius:11px; transition:background 0.4s; }
+    .stat-value { font-size:1.15rem; font-weight:700; color:#667eea; }
+    .stat-label { font-size:0.72rem; color:var(--text-secondary); margin-top:0.15rem; }
+
+    /* ============ VIDEO CARDS ============ */
+    .video-card { position:relative; border-radius:14px; overflow:hidden; margin-bottom:0.9rem; }
+    .video-thumbnail {
+        width:100%; height:175px;
+        background:linear-gradient(135deg,#667eea,#764ba2);
+        display:flex; align-items:center; justify-content:center;
+        font-size:2.8rem; color:#fff; position:relative;
+    }
+    .play-button {
+        position:absolute; width:56px; height:56px;
+        background:rgba(255,255,255,0.92); border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        font-size:1.4rem; color:#667eea;
+        box-shadow:0 3px 12px rgba(0,0,0,0.18);
+    }
+    .video-info { padding:0.75rem; background:var(--video-info-bg); transition:background 0.4s; }
+    .video-title { font-weight:700; margin-bottom:0.2rem; color:var(--text-primary); font-size:0.95rem; }
+    .video-meta { font-size:0.78rem; color:var(--text-secondary); }
+
+    /* ============ CHAT LIST ============ */
+    .chat-item {
+        display:flex; align-items:center; gap:0.85rem;
+        padding:0.85rem; background:var(--chat-item-bg);
+        border-radius:14px; margin-bottom:0.45rem;
+        transition:all 0.25s; cursor:pointer;
+    }
+    .chat-item:hover { background:var(--chat-item-hover); transform:translateX(4px); }
+
+    .chat-avatar {
+        width:48px; height:48px; border-radius:50%;
+        background:linear-gradient(135deg,#667eea,#764ba2);
+        display:flex; align-items:center; justify-content:center;
+        font-size:1.4rem; color:#fff; flex-shrink:0;
+    }
+    .chat-info { flex:1; min-width:0; }
+    .chat-name { font-weight:700; font-size:0.93rem; margin-bottom:0.12rem; color:var(--text-primary); }
+    .chat-message { font-size:0.82rem; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+    .chat-badge {
+        background:#667eea; color:#fff;
+        width:22px; height:22px; border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        font-size:0.72rem; font-weight:700; flex-shrink:0;
+    }
+
+    /* ============ CHAT ROOM OVERLAY ============ */
+    .chat-room {
+        position:fixed; top:0; left:0; width:100%; height:100%;
+        background:var(--overlay-bg); z-index:1000;
+        display:none; flex-direction:column;
+        transition:background 0.4s;
+    }
+    .chat-room.active { display:flex; }
+
+    .chat-room-header {
+        background:linear-gradient(135deg,#667eea,#764ba2);
+        color:#fff; padding:0.95rem 1.4rem;
+        display:flex; align-items:center; gap:0.9rem;
+    }
+    .back-btn { font-size:1.45rem; cursor:pointer; padding:0.2rem 0.5rem 0.2rem 0; }
+    .back-btn:hover { opacity:0.75; }
+    .chat-room-title { font-size:1.12rem; font-weight:700; }
+
+    .chat-messages { flex:1; overflow-y:auto; padding:0.9rem; background:var(--bg-content); transition:background 0.4s; }
+
+    .message { max-width:82%; padding:0.72rem 0.95rem; border-radius:16px; margin-bottom:0.7rem; }
+    .message.received { background:var(--chat-msg-bg); margin-right:auto; box-shadow:0 2px 6px rgba(0,0,0,0.06); }
+    .message.sent { background:var(--chat-msg-sent); color:var(--chat-msg-sent-color); margin-left:auto; box-shadow:0 2px 8px rgba(102,126,234,0.35); }
+
+    .message-author { font-size:0.72rem; font-weight:700; margin-bottom:0.2rem; opacity:0.65; color:var(--text-primary); }
+    .message.sent .message-author { color:#fff; }
+    .message-text { font-size:0.92rem; line-height:1.4; color:var(--text-primary); }
+    .message.sent .message-text { color:#fff; }
+    .message-time { font-size:0.68rem; margin-top:0.2rem; opacity:0.5; color:var(--text-secondary); }
+    .message.sent .message-time { color:rgba(255,255,255,0.65); }
+
+    /* ============ TIMELINE ============ */
+    .timeline-item { position:relative; padding-left:2.4rem; padding-bottom:1.4rem; }
+    .timeline-item::before {
+        content:''; position:absolute; left:0.48rem; top:0; bottom:-1.4rem;
+        width:2px; background:linear-gradient(180deg,#667eea,#764ba2);
+    }
+    .timeline-item:last-child::before { display:none; }
+    .timeline-dot {
+        position:absolute; left:0; top:0.28rem;
+        width:1.1rem; height:1.1rem;
+        background:linear-gradient(135deg,#667eea,#764ba2);
+        border-radius:50%; border:3px solid var(--bg-app);
+        box-shadow:0 0 0 2px #667eea;
+        transition:border-color 0.4s;
+    }
+    .timeline-year { font-size:0.78rem; color:#667eea; font-weight:700; margin-bottom:0.2rem; }
+    .timeline-title { font-weight:700; margin-bottom:0.2rem; color:var(--text-primary); }
+    .timeline-text { font-size:0.88rem; color:var(--text-card); line-height:1.45; }
+
+    /* ============ STATUS BADGES ============ */
+    .status-badge { display:inline-flex; align-items:center; gap:0.35rem; padding:0.3rem 0.7rem; border-radius:18px; font-size:0.78rem; font-weight:600; }
+    .status-badge.pending { background:#ffeaa7; color:#d63031; }
+    .status-badge.approved { background:#55efc4; color:#00b894; }
+    .status-badge.processing { background:#74b9ff; color:#0984e3; }
+
+    /* ============ SCROLLBAR ============ */
+    .content-area::-webkit-scrollbar { width:5px; }
+    .content-area::-webkit-scrollbar-track { background:var(--scrollbar-track); }
+    .content-area::-webkit-scrollbar-thumb { background:linear-gradient(180deg,#667eea,#764ba2); border-radius:8px; }
+    .chat-messages::-webkit-scrollbar { width:5px; }
+    .chat-messages::-webkit-scrollbar-track { background:var(--scrollbar-track); }
+    .chat-messages::-webkit-scrollbar-thumb { background:linear-gradient(180deg,#667eea,#764ba2); border-radius:8px; }
+
+    /* ============ PROFILE / SETTINGS PANEL ============ */
+    .overlay-dark {
+        position:fixed; inset:0; background:rgba(0,0,0,0.4);
+        z-index:1999; display:none; opacity:0;
+        transition:opacity 0.3s;
+    }
+    .overlay-dark.visible { display:block; opacity:1; }
+
+    .settings-panel {
+        position:fixed; top:0; right:-100%; width:320px; max-width:90vw;
+        height:100%; background:var(--panel-bg);
+        z-index:2000; display:flex; flex-direction:column;
+        box-shadow:-6px 0 30px rgba(0,0,0,0.2);
+        transition:right 0.35s cubic-bezier(.4,0,.2,1), background 0.4s;
+    }
+    .settings-panel.open { right:0; }
+
+    .settings-header {
+        background:linear-gradient(135deg,#667eea,#764ba2);
+        color:#fff; padding:1.3rem 1.4rem 1rem;
+        display:flex; align-items:center; gap:0.8rem;
+    }
+    .settings-close { font-size:1.5rem; cursor:pointer; padding:0.15rem 0.45rem; border-radius:8px; }
+    .settings-close:hover { background:rgba(255,255,255,0.2); }
+    .settings-header-title { font-size:1.15rem; font-weight:700; }
+
+    .settings-avatar {
+        width:72px; height:72px; border-radius:50%;
+        background:linear-gradient(135deg,#667eea,#764ba2);
+        border:3px solid var(--panel-bg);
+        display:flex; align-items:center; justify-content:center;
+        font-size:2rem; margin:1.2rem auto 0.5rem;
+        box-shadow:0 4px 14px rgba(102,126,234,0.35);
+        transition:border-color 0.4s;
+    }
+    .settings-name { text-align:center; font-weight:700; font-size:1.05rem; color:var(--text-primary); }
+    .settings-id { text-align:center; font-size:0.8rem; color:var(--text-secondary); margin-bottom:1.2rem; }
+
+    .settings-section { padding:0 1.2rem; }
+    .settings-section-title { font-size:0.72rem; font-weight:700; color:#667eea; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.55rem; margin-top:1rem; }
+
+    .settings-row {
+        display:flex; align-items:center; justify-content:space-between;
+        padding:0.8rem 0; border-bottom:1px solid var(--panel-border);
+    }
+    .settings-row:last-child { border-bottom:none; }
+    .settings-row-left { display:flex; align-items:center; gap:0.7rem; }
+    .settings-row-icon { font-size:1.25rem; }
+    .settings-row-text { font-size:0.92rem; color:var(--text-primary); font-weight:500; }
+    .settings-row-sub { font-size:0.76rem; color:var(--text-secondary); }
+
+    /* Theme toggle */
+    .theme-toggle {
+        width:50px; height:28px; border-radius:14px;
+        background:#ccc; position:relative; cursor:pointer;
+        transition:background 0.3s; border:none; outline:none;
+    }
+    .theme-toggle.on { background:linear-gradient(135deg,#667eea,#764ba2); }
+    .theme-toggle::after {
+        content:''; position:absolute; top:3px; left:3px;
+        width:22px; height:22px; border-radius:50%;
+        background:#fff; transition:left 0.3s;
+        box-shadow:0 1px 4px rgba(0,0,0,0.2);
+    }
+    .theme-toggle.on::after { left:25px; }
+
+    .settings-btn {
+        display:flex; align-items:center; gap:0.6rem;
+        width:100%; padding:0.8rem 0;
+        background:none; border:none; border-bottom:1px solid var(--panel-border);
+        cursor:pointer; font-size:0.92rem; color:var(--text-primary); font-weight:500;
+        transition:color 0.2s;
+    }
+    .settings-btn:last-child { border-bottom:none; }
+    .settings-btn:hover { color:#667eea; }
+    .settings-btn .btn-icon { font-size:1.2rem; width:26px; text-align:center; }
+
+    .logout-btn {
+        margin:1.5rem 1.2rem 1.2rem;
+        padding:0.75rem; border-radius:12px;
+        background:linear-gradient(135deg,#ff6b6b,#ee5a6f);
+        color:#fff; border:none; font-size:0.92rem; font-weight:600;
+        cursor:pointer; transition:transform 0.2s, box-shadow 0.2s;
+    }
+    .logout-btn:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(255,107,107,0.4); }
+
+    /* ============ LAWS PANEL ============ */
+    .laws-panel {
+        position:fixed; top:0; right:-100%; width:380px; max-width:95vw;
+        height:100%; background:var(--panel-bg);
+        z-index:2001; display:flex; flex-direction:column;
+        box-shadow:-6px 0 30px rgba(0,0,0,0.2);
+        transition:right 0.35s cubic-bezier(.4,0,.2,1), background 0.4s;
+    }
+    .laws-panel.open { right:0; }
+
+    .laws-content {
+        flex:1; overflow-y:auto; padding:1rem;
+        background:var(--bg-content);
+        transition:background 0.4s;
+    }
+
+    .law-card {
+        background:var(--bg-card);
+        border-radius:16px; padding:1rem;
+        margin-bottom:0.9rem;
+        box-shadow:0 3px 12px rgba(0,0,0,0.08);
+        transition:all 0.3s;
+        border-left:4px solid #667eea;
+    }
+    .law-card:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(102,126,234,0.15); }
+
+    .law-header {
+        display:flex; align-items:flex-start; gap:0.8rem;
+        margin-bottom:0.7rem;
+    }
+    .law-icon {
+        font-size:1.8rem; flex-shrink:0;
+        width:42px; height:42px;
+        background:linear-gradient(135deg,rgba(102,126,234,0.1),rgba(118,75,162,0.1));
+        border-radius:10px;
+        display:flex; align-items:center; justify-content:center;
+    }
+    .law-title {
+        font-size:0.95rem; font-weight:700;
+        color:var(--text-primary); line-height:1.35;
+        margin-bottom:0.25rem;
+    }
+    .law-date {
+        font-size:0.75rem; color:var(--text-secondary);
+    }
+    .law-content {
+        font-size:0.88rem; line-height:1.5;
+        color:var(--text-card);
+        margin-bottom:0.7rem;
+    }
+    .law-status {
+        display:inline-block;
+        padding:0.35rem 0.8rem;
+        border-radius:12px;
+        font-size:0.75rem; font-weight:600;
+    }
+    .law-status.active {
+        background:linear-gradient(135deg,#55efc4,#00b894);
+        color:#fff;
+    }
+    .law-status.pending {
+        background:linear-gradient(135deg,#74b9ff,#0984e3);
+        color:#fff;
+    }
+
+    .laws-content::-webkit-scrollbar { width:5px; }
+    .laws-content::-webkit-scrollbar-track { background:var(--scrollbar-track); }
+    .laws-content::-webkit-scrollbar-thumb { background:linear-gradient(180deg,#667eea,#764ba2); border-radius:8px; }
+
+    /* ============ SHOP CATEGORY CARDS ============ */
+    .shop-category-card {
+        background:var(--bg-card);
+        border-radius:18px; padding:1.1rem;
+        margin-bottom:0.8rem;
+        display:flex; align-items:center; gap:1rem;
+        box-shadow:0 3px 12px rgba(0,0,0,0.08);
+        transition:all 0.3s; cursor:pointer;
+        border-left:4px solid transparent;
+    }
+    .shop-category-card:hover {
+        transform:translateX(6px);
+        box-shadow:0 6px 20px rgba(102,126,234,0.2);
+        border-left-color:#667eea;
+    }
+    .shop-category-icon {
+        font-size:2.5rem;
+        width:60px; height:60px;
+        background:linear-gradient(135deg,rgba(102,126,234,0.1),rgba(118,75,162,0.1));
+        border-radius:14px;
+        display:flex; align-items:center; justify-content:center;
+        flex-shrink:0;
+    }
+    .shop-category-info { flex:1; min-width:0; }
+    .shop-category-title {
+        font-size:1.05rem; font-weight:700;
+        color:var(--text-primary); margin-bottom:0.15rem;
+    }
+    .shop-category-subtitle {
+        font-size:0.85rem; color:var(--text-secondary);
+        margin-bottom:0.25rem;
+    }
+    .shop-category-count {
+        font-size:0.78rem; color:#667eea; font-weight:600;
+    }
+    .shop-arrow {
+        font-size:1.5rem; color:#667eea;
+        transition:transform 0.3s;
+    }
+    .shop-category-card:hover .shop-arrow {
+        transform:translateX(4px);
+    }
+
+    /* ============ PROJECT JOIN BUTTON ============ */
+    .project-join-btn {
+        width:100%; margin-top:0.8rem;
+        padding:0.7rem 1rem; border-radius:12px;
+        background:linear-gradient(135deg,#667eea,#764ba2);
+        color:#fff; border:none;
+        font-size:0.92rem; font-weight:600;
+        cursor:pointer; transition:all 0.3s;
+        box-shadow:0 3px 10px rgba(102,126,234,0.3);
+    }
+    .project-join-btn:hover {
+        transform:translateY(-2px);
+        box-shadow:0 6px 18px rgba(102,126,234,0.4);
+    }
+    .project-join-btn:active {
+        transform:translateY(0);
+    }
+
+    /* ============ MAP SECTION ============ */
+    .map-container {
+        padding:0.5rem 0;
+    }
+    .map-title-section {
+        text-align:center; margin-bottom:1.2rem;
+        padding:1rem; background:linear-gradient(135deg,rgba(102,126,234,0.1),rgba(118,75,162,0.1));
+        border-radius:16px;
+    }
+    .map-main-title {
+        font-size:1.4rem; font-weight:700;
+        color:var(--text-primary); margin-bottom:0.3rem;
+    }
+    .map-subtitle {
+        font-size:0.9rem; color:var(--text-secondary);
+    }
+    .map-image-wrapper {
+        position:relative;
+        background:var(--bg-card);
+        border-radius:18px; padding:1rem;
+        margin-bottom:1.2rem;
+        box-shadow:0 4px 16px rgba(0,0,0,0.1);
+        overflow:hidden;
+    }
+    .map-image {
+        width:100%; height:auto;
+        border-radius:12px;
+        transition:transform 0.3s ease;
+        cursor:move;
+        user-select:none;
+    }
+    .map-controls {
+        position:absolute; top:1.5rem; right:1.5rem;
+        display:flex; flex-direction:column; gap:0.4rem;
+    }
+    .map-control-btn {
+        width:40px; height:40px;
+        background:rgba(255,255,255,0.95);
+        border:2px solid #667eea;
+        border-radius:10px;
+        font-size:1.1rem;
+        cursor:pointer;
+        transition:all 0.2s;
+        box-shadow:0 2px 8px rgba(0,0,0,0.15);
+    }
+    .map-control-btn:hover {
+        background:#667eea; color:#fff;
+        transform:scale(1.1);
+    }
+    .region-info-card {
+        background:linear-gradient(135deg,rgba(102,126,234,0.08),rgba(118,75,162,0.08));
+        border-left:4px solid #667eea;
+        border-radius:14px; padding:1rem;
+        margin-bottom:1.2rem;
+    }
+    .region-header {
+        display:flex; align-items:center; gap:0.6rem;
+        margin-bottom:0.6rem;
+    }
+    .region-icon { font-size:1.6rem; }
+    .region-title {
+        font-size:1.05rem; font-weight:700;
+        color:var(--text-primary);
+    }
+    .region-description {
+        font-size:0.9rem; line-height:1.5;
+        color:var(--text-card);
+    }
+    .regions-list-title {
+        font-size:1.1rem; font-weight:700;
+        color:var(--text-primary);
+        margin:1.5rem 0 0.8rem;
+        padding-left:0.3rem;
+    }
+    .region-card {
+        border-left:3px solid #667eea;
+    }
+
+    /* ============ RESPONSIVE ============ */
+    @media (min-width:768px) {
+        .app-container { margin-top:2rem; height:calc(100vh - 4rem); border-radius:30px; }
+    }
+</style>
+
+</head>
+<body>
+<canvas id="particleCanvas"></canvas>
+
+<div class="app-container" id="appRoot">
+    <!-- HEADER -->
+    <div class="app-header">
+        <div class="header-top">
+            <div class="app-logo">
+                <span class="logo-icon" onclick="openLaws()" title="Законы и реформы императора">👑</span>
+                <span>MeandEmp</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+                <div class="year-badge">4129</div>
+                <div class="profile-btn" onclick="openSettings()">👤</div>
+            </div>
+        </div>
+        <input type="text" class="search-bar" placeholder="🔍 Поиск в империи…">
+    </div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('cities',this)">🏛 Города</button>
+    <button class="nav-tab" onclick="switchTab('travel',this)">✈️ Путешествия</button>
+    <button class="nav-tab" onclick="switchTab('history',this)">📜 История</button>
+    <button class="nav-tab" onclick="switchTab('court',this)">⚖️ Суд</button>
+    <button class="nav-tab" onclick="switchTab('requests',this)">📝 Заявки</button>
+    <button class="nav-tab" onclick="switchTab('news',this)">📰 Новости</button>
+    <button class="nav-tab" onclick="switchTab('projects',this)">🚀 Проекты</button>
+    <button class="nav-tab" onclick="switchTab('map',this)">🗺️ Карта</button>
+    <button class="nav-tab" onclick="switchTab('shop',this)">🛍️ Магазин</button>
+    <button class="nav-tab" onclick="switchTab('chats',this)">💬 Чаты</button>
+    <button class="nav-tab" onclick="switchTab('emptube',this)">📺 EmpTube</button>
+</div>
+
+<!-- CONTENT -->
+<div class="content-area">
+
+    <!-- ===== CITIES ===== -->
+    <div id="cities" class="content-section active">
+        <div class="card city-card">
+            <div class="card-header">
+                <div class="card-icon">🏙️</div>
+                <div>
+                    <div class="card-title">NewYorkl</div>
+                    <div class="card-subtitle">Крупнейший мегаполис Империи</div>
+                </div>
+            </div>
+            <div class="card-content">Финансовая и торговая столица. Небоскрёбы высотой до 2 км, непрерывный поток жизни 24/7. Город, который никогда не спит.</div>
+            <div class="city-stats">
+                <div class="stat"><div class="stat-value">24.8M</div><div class="stat-label">Население</div></div>
+                <div class="stat"><div class="stat-value">4079</div><div class="stat-label">Лет</div></div>
+                <div class="stat"><div class="stat-value">★ 9.9</div><div class="stat-label">Рейтинг</div></div>
+            </div>
+            <div class="card-tags">
+                <span class="tag hot">🔥 Самый большой</span>
+                <span class="tag">Бизнес</span>
+                <span class="tag">Развлечения</span>
+            </div>
+        </div>
+
+        <div class="card city-card">
+            <div class="card-header">
+                <div class="card-icon">👑</div>
+                <div>
+                    <div class="card-title">Utopia</div>
+                    <div class="card-subtitle">Столица Империи Karin</div>
+                </div>
+            </div>
+            <div class="card-content">Сердце Империи. Город контрастов — от древних колонн до неоновых небоскрёбов. Здесь решается судьба миллионов.</div>
+            <div class="city-stats">
+                <div class="stat"><div class="stat-value">8.2M</div><div class="stat-label">Население</div></div>
+                <div class="stat"><div class="stat-value">129</div><div class="stat-label">Лет</div></div>
+                <div class="stat"><div class="stat-value">★ 9.8</div><div class="stat-label">Рейтинг</div></div>
+            </div>
+            <div class="card-tags">
+                <span class="tag hot">👑 Столица</span>
+                <span class="tag">Архитектура</span>
+                <span class="tag">Власть</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon">🏰</div>
+                <div>
+                    <div class="card-title">Brüghem</div>
+                    <div class="card-subtitle">Первая столица Империи</div>
+                </div>
+            </div>
+            <div class="card-content">Историческое сердце. Средневековые мостовые, готические соборы, дворцы. Здесь начиналась Империя в 0 году. Золотой век — до 400 года.</div>
+            <div class="card-tags">
+                <span class="tag new">📜 Столица 0–3100</span>
+                <span class="tag">История</span>
+                <span class="tag">Музеи</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon">🎭</div>
+                <div>
+                    <div class="card-title">Karington</div>
+                    <div class="card-subtitle">Прошлая столица (3100–4000)</div>
+                </div>
+            </div>
+            <div class="card-content">Культурная столица. Театры, галереи, консерватории. Была столицей 900 лет. Сохранила имперский шарм.</div>
+            <div class="card-tags">
+                <span class="tag">Искусство</span>
+                <span class="tag">Театры</span>
+                <span class="tag">Элегантность</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon">🏨</div>
+                <div>
+                    <div class="card-title">Blumberg</div>
+                    <div class="card-subtitle">Город отелей и чистого воздуха</div>
+                </div>
+            </div>
+            <div class="card-content">Высокогорный курорт. 5-звёздочные отели, альпийские луга, кристально чистый воздух. Лучшее место для отдыха.</div>
+            <div class="card-tags">
+                <span class="tag">Курорт</span>
+                <span class="tag">Отели</span>
+                <span class="tag">Здоровье</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon">🌊</div>
+                <div>
+                    <div class="card-title">Nova Marina</div>
+                    <div class="card-subtitle">Прибрежный мегаполис</div>
+                </div>
+            </div>
+            <div class="card-content">Город будущего на берегу Сапфирового моря. Плавучие районы, биолюминесцентные набережные.</div>
+            <div class="card-tags">
+                <span class="tag new">✨ Новинка 4127</span>
+                <span class="tag">Море</span>
+                <span class="tag">Tech</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon">🏔️</div>
+                <div>
+                    <div class="card-title">Crystallis Heights</div>
+                    <div class="card-subtitle">Горный кластер</div>
+                </div>
+            </div>
+            <div class="card-content">Город среди облаков. Кристальные шахты, горнолыжные курорты, обсерватории. Высота: 3200 м.</div>
+            <div class="card-tags">
+                <span class="tag">Горы</span>
+                <span class="tag">Наука</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon">🌳</div>
+                <div>
+                    <div class="card-title">Verdant Core</div>
+                    <div class="card-subtitle">Экологическая столица</div>
+                </div>
+            </div>
+            <div class="card-content">100 % зелёной энергии. Вертикальные сады, биокупола. Самый чистый воздух в Империи.</div>
+            <div class="card-tags">
+                <span class="tag">Эко</span>
+                <span class="tag">Инновации</span>
+            </div>
+        </div>
+
+        <div class="card city-card">
+            <div class="card-header">
+                <div class="card-icon">🏝️</div>
+                <div>
+                    <div class="card-title">Paradise Piece</div>
+                    <div class="card-subtitle">Экзотический курортный остров</div>
+                </div>
+            </div>
+            <div class="card-content">Тропические рощи, горячие источники, руины древних храмов доимперской эпохи. Идеальное место для отпуска и археологии.</div>
+            <div class="city-stats">
+                <div class="stat"><div class="stat-value">450K</div><div class="stat-label">Население</div></div>
+                <div class="stat"><div class="stat-value">2180</div><div class="stat-label">Лет</div></div>
+                <div class="stat"><div class="stat-value">★ 9.7</div><div class="stat-label">Рейтинг</div></div>
+            </div>
+            <div class="card-tags">
+                <span class="tag">Курорт</span>
+                <span class="tag">Археология</span>
+                <span class="tag hot">Экзотика</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon">🌾</div>
+                <div>
+                    <div class="card-title">Proerto</div>
+                    <div class="card-subtitle">Богатый город на западе</div>
+                </div>
+            </div>
+            <div class="card-content">Саванна, виноградники, роскошные виллы. Центр винодельческой промышленности. Один из самых богатых городов Империи.</div>
+            <div class="card-tags">
+                <span class="tag hot">💰 Богатство</span>
+                <span class="tag">Вино</span>
+                <span class="tag">Запад</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon">📚</div>
+                <div>
+                    <div class="card-title">Athenaeum</div>
+                    <div class="card-subtitle">Город знаний и библиотек</div>
+                </div>
+            </div>
+            <div class="card-content">Крупнейшая библиотека Империи: 40 миллионов томов. Университеты, исследовательские центры, музеи науки.</div>
+            <div class="card-tags">
+                <span class="tag">Наука</span>
+                <span class="tag">Образование</span>
+                <span class="tag new">Библиотеки</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon">⚙️</div>
+                <div>
+                    <div class="card-title">Ironforge</div>
+                    <div class="card-subtitle">Промышленное сердце Империи</div>
+                </div>
+            </div>
+            <div class="card-content">Крупнейшие заводы, фабрики роботехники, производство магнитных поездов. 80 % промышленности Империи.</div>
+            <div class="card-tags">
+                <span class="tag">Промышленность</span>
+                <span class="tag">Технологии</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TRAVEL ===== -->
+    <div id="travel" class="content-section">
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🎫</div><div><div class="card-title">Тур «Имперское наследие»</div><div class="card-subtitle">10 дней • 5 столиц</div></div></div>
+            <div class="card-content">Brüghem → Karington → Utopia → NewYorkl → возвращение. Все столицы Империи за одно путешествие!</div>
+            <div class="card-tags"><span class="tag hot">🔥 Хит сезона</span><span class="tag">18 000 ₭</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🏰</div><div><div class="card-title">Brüghem: корни Империи</div><div class="card-subtitle">3 дня • Историческая программа</div></div></div>
+            <div class="card-content">Замки, соборы, музей основания. Пешие экскурсии по средневковым улицам. Ужин в трактире 1200 года.</div>
+            <div class="card-tags"><span class="tag">История</span><span class="tag">5 500 ₭</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🎭</div><div><div class="card-title">Культурный Karington</div><div class="card-subtitle">4 дня • Искусство + театр</div></div></div>
+            <div class="card-content">3 спектакля в Королевском театре, посещение 12 галерей, мастер-классы, встречи с артистами.</div>
+            <div class="card-tags"><span class="tag">Искусство</span><span class="tag">8 200 ₭</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🏙️</div><div><div class="card-title">NewYorkl 24/7</div><div class="card-subtitle">5 дней • Городская жизнь</div></div></div>
+            <div class="card-content">Небоскрёбы, ночные клубы, рынки, Бродвей-шоу, крыши с видом на город. Энергия мегаполиса!</div>
+            <div class="card-tags"><span class="tag hot">Популярно</span><span class="tag">9 800 ₭</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🏨</div><div><div class="card-title">Relax в Blumberg</div><div class="card-subtitle">7 дней • All inclusive</div></div></div>
+            <div class="card-content">5★ отель, SPA, массажи, йога на рассвете, горные прогулки, термальные источники. Перезагрузка!</div>
+            <div class="card-tags"><span class="tag">Здоровье</span><span class="tag">12 500 ₭</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🏖️</div><div><div class="card-title">Острова Три Луны</div><div class="card-subtitle">Пляжный отдых класса люкс</div></div></div>
+            <div class="card-content">Частные виллы на воде, дайвинг к затонувшим кораблям эпохи 2-й империи, SPA с термальными источниками.</div>
+            <div class="card-tags"><span class="tag">Релакс</span><span class="tag">22 000 ₭</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🚂</div><div><div class="card-title">Экспресс «Кристальная стрела»</div><div class="card-subtitle">Utopia → Crystallis за 2,5 часа</div></div></div>
+            <div class="card-content">Магнитная левитация 580 км/ч. Панорамные окна, VR-экскурсии, ресторан имперской кухни.</div>
+            <div class="card-tags"><span class="tag">Транспорт</span><span class="tag">850 ₭</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🎒</div><div><div class="card-title">Молодёжный «Первопроходец»</div><div class="card-subtitle">14–30 лет • Скидка 40 %</div></div></div>
+            <div class="card-content">Хостелы, групповые активности, фестивали, бесплатные музеи. Исследуй свою Империю!</div>
+            <div class="card-tags"><span class="tag hot">🔥 Для молодёжи</span><span class="tag">Бюджет</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🌺</div><div><div class="card-title">Paradise Piece: экзотика</div><div class="card-subtitle">5 дней • Экскурсии</div></div></div>
+            <div class="card-content">Экзотический остров с тропическими рощами, горячими источниками и экскурсиями на руины древних храмов.</div>
+            <div class="card-tags"><span class="tag new">✨ Новинка</span><span class="tag">14 800 ₭</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🌾</div><div><div class="card-title">Proerto — винные долины</div><div class="card-subtitle">4 дня • Гастрономия</div></div></div>
+            <div class="card-content">Дегустация лучших вин Империи, экскурсии по виноградникам, ужины в роскошных виллах. Саванна на закате!</div>
+            <div class="card-tags"><span class="tag hot">🍷 Вино</span><span class="tag">13 600 ₭</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">📚</div><div><div class="card-title">Athenaeum — для любознательных</div><div class="card-subtitle">4 дня • Образовательный</div></div></div>
+            <div class="card-content">Экскурсии в Великую библиотеку, встречи с учёными, лекции в обсерваториях. Для интеллектуалов!</div>
+            <div class="card-tags"><span class="tag">Наука</span><span class="tag">6 400 ₭</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">⚙️</div><div><div class="card-title">Ironforge: индустриальный тур</div><div class="card-subtitle">2 дня • Промышленность</div></div></div>
+            <div class="card-content">Посещение крупнейших заводов, фабрик роботехники, тест-драйв новых магнитных поездов. Для техноэнтузиастов.</div>
+            <div class="card-tags"><span class="tag">Tech</span><span class="tag">4 900 ₭</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🌌</div><div><div class="card-title">Космический тур «Орбита»</div><div class="card-subtitle">1 день • Космос</div></div></div>
+            <div class="card-content">Полёт на орбитальную станцию! 6 часов невесомости, вид на Империю с высоты 400 км. Незабываемо!</div>
+            <div class="card-tags"><span class="tag hot">🚀 Космос</span><span class="tag">48 000 ₭</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🍷</div><div><div class="card-title">Гастрономический тур «8 вкусов»</div><div class="card-subtitle">6 дней • Еда и вино</div></div></div>
+            <div class="card-content">8 городов, 24 ресторана, 50+ блюд имперской кухни. Дегустации вин, мастер-классы от шеф-поваров.</div>
+            <div class="card-tags"><span class="tag">Гастрономия</span><span class="tag">19 500 ₭</span></div>
+        </div>
+    </div>
+
+    <!-- ===== HISTORY ===== -->
+    <div id="history" class="content-section">
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">4129 (сейчас)</div>
+            <div class="timeline-title">Запуск MeandEmp</div>
+            <div class="timeline-text">Первый всенародный мессенджер. Империя Karin подключила миллион граждан за неделю.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">4127</div>
+            <div class="timeline-title">Открытие Nova Marina</div>
+            <div class="timeline-text">Завершено строительство плавучих кварталов. Население города достигло 2 миллионов за первый год.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">4100</div>
+            <div class="timeline-title">Эра Технологий</div>
+            <div class="timeline-text">Запущена первая квантовая сеть Империи. Начало цифровой революции.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">4090</div>
+            <div class="timeline-title">Собор Летучей Мыши</div>
+            <div class="timeline-text">В Utopia завершён грандиозный готический собор «Летучая Мышь» — один из самых узнаваемых архитектурных шедевров Империи.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">4075</div>
+            <div class="timeline-title">Великое землетрясение</div>
+            <div class="timeline-text">Землетрясение 8.4 балла разрушило часть Karington. Восстановление заняло 5 лет. Город отстроен с применением новейших сейсмостойких технологий.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">4050</div>
+            <div class="timeline-title">Великое объединение</div>
+            <div class="timeline-text">Последние независимые регионы вошли в состав Империи мирным путём через референдум.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">4020</div>
+            <div class="timeline-title">Запуск первого квантового компьютера</div>
+            <div class="timeline-text">В Athenaeum запущен первый в истории квантовый суперкомпьютер «Мыслитель». Мощность: 10^15 операций в секунду.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">4000</div>
+            <div class="timeline-title">Основание Utopia</div>
+            <div class="timeline-text">Король Koll Lingstor заложил первый камень новой столицы. Четыре легендарные колонны стали символом новой эры.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">3850</div>
+            <div class="timeline-title">Открытие Сапфирового моря</div>
+            <div class="timeline-text">Экспедиция достигла Сапфирового моря. Началось освоение побережья, основаны первые портовые города.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">3100</div>
+            <div class="timeline-title">Перенос столицы в Karington</div>
+            <div class="timeline-text">Karington становится новой столицей Империи. Эпоха расцвета культуры и искусств длится 900 лет.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">3000</div>
+            <div class="timeline-title">Присоединение центральных островов</div>
+            <div class="timeline-text">Архипелаг центральных островов мирно присоединяется к Империи. Стратегическое положение укрепляет морские торговые пути.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">2800</div>
+            <div class="timeline-title">Эпидемия «Красной лихорадки»</div>
+            <div class="timeline-text">Страшная эпидемия унесла жизни 2 миллионов человек. Врачи Империи разработали первую вакцину, остановив распространение.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">2180</div>
+            <div class="timeline-title">Присоединение Paradise Piece</div>
+            <div class="timeline-text">Экзотический остров Paradise Piece мирно присоединяется к Империи. Начинается археологическое изучение древних руин.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">1200</div>
+            <div class="timeline-title">Основание Athenaeum</div>
+            <div class="timeline-text">Город учёных и философов. Строится Великая библиотека — к 4129 году в ней 40 миллионов томов.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">800</div>
+            <div class="timeline-title">Война за торговые пути</div>
+            <div class="timeline-text">Конфликт с морскими пиратами. Империя создаёт имперский флот. Через 20 лет пираты полностью разгромлены.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">100</div>
+            <div class="timeline-title">Первая железная дорога</div>
+            <div class="timeline-text">Между Brüghem и NewYorkl построена первая железная дорога Империи. Время в пути сократилось с 14 дней до 18 часов.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">50</div>
+            <div class="timeline-title">Основание NewYorkl</div>
+            <div class="timeline-text">Торговый порт на пересечении морских путей быстро разрастается. Инвестиции в город резко растут после 400 года.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">0–400</div>
+            <div class="timeline-title">Золотой век Brüghem</div>
+            <div class="timeline-text">Первая столица процветает три с половиной века. Построены великие соборы и дворцы, многие из которых стоят до сих пор. После 400 года капиталы и внимание переходят к молодому NewYorkl.</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year">0</div>
+            <div class="timeline-title">Рождение Империи Karin</div>
+            <div class="timeline-text">George Karin объединил разрозненные королевства и провозгласил Империю. Brüghem стал первой столицей. Правил 300 лет (0–300).</div>
+        </div>
+
+        <div class="card" style="margin-top:1.6rem;">
+            <div class="card-header">
+                <div class="card-icon">👑</div>
+                <div>
+                    <div class="card-title">Империя Karin</div>
+                    <div class="card-subtitle">4129 лет непрерывной истории</div>
+                </div>
+            </div>
+            <div class="card-content">От George Karin I Основателя (0–300) до нынешнего Augof Kronos (4115–наш. время). Самая длинная правящая традиция в истории человечества.</div>
+        </div>
+    </div>
+
+    <!-- ===== COURT ===== -->
+    <div id="court" class="content-section">
+        <div class="card">
+            <div class="card-header"><div class="card-icon">⚖️</div><div><div class="card-title">Подать иск онлайн</div><div class="card-subtitle">Цифровое правосудие 24/7</div></div></div>
+            <div class="card-content">Заполните форму, приложите доказательства, отслеживайте статус. Средний срок: 14 дней.</div>
+            <div class="card-tags"><span class="tag new">Новая система</span><span class="tag">Быстро</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">📊</div><div><div class="card-title">Статистика судов 4129</div><div class="card-subtitle">Открытые данные</div></div></div>
+            <div class="card-content">Рассмотрено дел: 184 392 · Удовлетворено: 76 % · Средняя скорость: 12,3 дня · Апелляций: 8 241</div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🎓</div><div><div class="card-title">Бесплатная юрконсультация</div><div class="card-subtitle">Для всех граждан</div></div></div>
+            <div class="card-content">Чат с имперскими юристами 9:00–21:00. ИИ-помощник 24/7. Ответ за 5 минут.</div>
+            <div class="card-tags"><span class="tag hot">Популярно</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">📺</div><div><div class="card-title">Трансляции заседаний</div><div class="card-subtitle">Прозрачное правосудие</div></div></div>
+            <div class="card-content">Смотрите открытые судебные процессы в прямом эфире. Архив всех дел с 4120 года.</div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">👨‍⚖️</div><div><div class="card-title">Найти юриста</div><div class="card-subtitle">База адвокатов Империи</div></div></div>
+            <div class="card-content">12 840 сертифицированных адвокатов. Фильтры по городу, специализации, рейтингу. Первая консультация — бесплатно.</div>
+            <div class="card-tags"><span class="tag">Адвокаты</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">📜</div><div><div class="card-title">Имперский кодекс законов</div><div class="card-subtitle">Полная база законодательства</div></div></div>
+            <div class="card-content">Все законы Империи с момента основания. Поиск, комментарии юристов, разъяснения. Обновляется ежедневно.</div>
+            <div class="card-tags"><span class="tag new">Обновлено сегодня</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🏛️</div><div><div class="card-title">Суды Империи</div><div class="card-subtitle">Информация о всех судах</div></div></div>
+            <div class="card-content">428 судов в 89 городах. График работы, контакты, как подать иск, расписание заседаний.</div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">⚡</div><div><div class="card-title">Экспресс-суд</div><div class="card-subtitle">Решение за 48 часов</div></div></div>
+            <div class="card-content">Для дел до 50 000 ₭. Онлайн-заседания, упрощённая процедура, решение за 2 дня. Работает с 4128 года.</div>
+            <div class="card-tags"><span class="tag hot">⚡ Быстро</span></div>
+        </div>
+    </div>
+
+    <!-- ===== REQUESTS ===== -->
+    <div id="requests" class="content-section">
+        <div class="card">
+            <div class="card-header"><div class="card-icon">📝</div><div><div class="card-title">Новая заявка</div><div class="card-subtitle">Любой вопрос к властям</div></div></div>
+            <div class="card-content">Создайте обращение в любое ведомство. Жалоба, предложение, вопрос — всё рассматривается официально.</div>
+            <div class="card-tags"><span class="tag hot">Создать</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🎫</div><div><div class="card-title">Заявка #4129-08821</div><div class="card-subtitle">Запрос на встречу с советом</div></div></div>
+            <div class="card-content">Тема: Инициатива по озеленению района<br>Статус: <span class="status-badge processing">⏳ На рассмотрении</span><br>Ожидаемый ответ: 3 дня</div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">✅</div><div><div class="card-title">Заявка #4129-07654</div><div class="card-subtitle">Замена документов</div></div></div>
+            <div class="card-content">Тема: Восстановление ID-карты<br>Статус: <span class="status-badge approved">✓ Одобрено</span><br>Готовность: До 15.02.4129</div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">📋</div><div><div class="card-title">Популярные запросы</div><div class="card-subtitle">Чаще всего спрашивают</div></div></div>
+            <div class="card-content">Получение гражданства · Разрешение на строительство · Налоговые вычеты · Социальные выплаты</div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🏠</div><div><div class="card-title">Жилищные программы</div><div class="card-subtitle">Поддержка молодых семей</div></div></div>
+            <div class="card-content">Льготная ипотека 2 %, субсидии на первый взнос до 30 %, приоритет в новостройках. Для семей до 35 лет.</div>
+            <div class="card-tags"><span class="tag new">Актуально</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🎓</div><div><div class="card-title">Образовательные гранты</div><div class="card-subtitle">Подать заявку на грант</div></div></div>
+            <div class="card-content">5000 грантов ежегодно. Покрытие до 100 % обучения в топ-университетах. Конкурс по результатам экзаменов.</div>
+            <div class="card-tags"><span class="tag hot">Приём заявок</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">💼</div><div><div class="card-title">Регистрация бизнеса</div><div class="card-subtitle">Онлайн за 15 минут</div></div></div>
+            <div class="card-content">Заполните форму, получите регистрацию. Налоговые каникулы 2 года для стартапов в сфере tech и эко.</div>
+            <div class="card-tags"><span class="tag">Бизнес</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🚗</div><div><div class="card-title">Водительские права</div><div class="card-subtitle">Запись на экзамен</div></div></div>
+            <div class="card-content">Онлайн-запись, теория и практика в один день (в крупных городах). Результаты — в течение часа.</div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">👶</div><div><div class="card-title">Пособия на детей</div><div class="card-subtitle">Автоматическое оформление</div></div></div>
+            <div class="card-content">15 000 ₭ при рождении, 3 000 ₭ ежемесячно до 3 лет, 1 500 ₭ до 18 лет. Подключается автоматически.</div>
+            <div class="card-tags"><span class="tag new">Льготы</span></div>
+        </div>
+    </div>
+
+    <!-- ===== NEWS ===== -->
+    <div id="news" class="content-section">
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🔥</div><div><div class="card-title">Империя открыла «Великую имперскую оранжерею»</div><div class="card-subtitle">1 час назад • Культура</div></div></div>
+            <div class="card-content">Грандиозныйботанический парк площадью 30 гектаров в центре Utopia. 12 000 редких видов растений из всех уголков Империи, экзотический купол под открытым небом.</div>
+            <div class="card-tags"><span class="tag hot">🔥 Главное</span><span class="tag new">Новинка</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🦇</div><div><div class="card-title">Парк возле собора «Летучая Мышь»</div><div class="card-subtitle">3 часа назад • Градостроительство</div></div></div>
+            <div class="card-content">Рядом с легендарным собора Летучей Мыши открылся новый парк с фонтаном, аллеями и зоной для семей. Вход бесплатный.</div>
+            <div class="card-tags"><span class="tag">Utopia</span><span class="tag new">Новинка</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🛣️</div><div><div class="card-title">Ремонт дорог в NewYorkl и на Paradise Piece</div><div class="card-subtitle">5 часов назад • Инфраструктура</div></div></div>
+            <div class="card-content">Обновление 200 км автомагистраль в NewYorkl и полный ремонт транспортной сети острова Paradise Piece. Завершение — к лето 4129.</div>
+            <div class="card-tags"><span class="tag">Инфраструктура</span><span class="tag">NewYorkl</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">👑</div><div><div class="card-title">График Империя объявил новую реформу</div><div class="card-subtitle">6 часов назад • Политика</div></div></div>
+            <div class="card-content">Augof Kronos представил план полной цифровизации госуслуг к концу 4130 года.</div>
+            <div class="card-tags"><span class="tag hot">🔥 Политика</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🎉</div><div><div class="card-title">MeandEmp — миллион пользователей!</div><div class="card-subtitle">8 часов назад • Технологии</div></div></div>
+            <div class="card-content">Всего за неделю после запуска! Разработчики обещают новые фичи каждый месяц.</div>
+            <div class="card-tags"><span class="tag new">Технологии</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">😂</div><div><div class="card-title">Голоптер мэра Blumberg вылетел из окна ратуши</div><div class="card-subtitle">Вчера • Юмор</div></div></div>
+            <div class="card-content">Мэр Blumberg случайно нажал «старт» на своём персональном голоптере прямо во время приёма делегации. Летающий чемоданчик разбил окно и приземлился в фонтан. Никто не пострадал — голоптер тоже.</div>
+            <div class="card-tags"><span class="tag hot">😂 Мемы</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🏗️</div><div><div class="card-title">В Utopia построят парк будущего</div><div class="card-subtitle">Вчера • Градостроительство</div></div></div>
+            <div class="card-content">50-гектарный парк с искусственным озером, голографическими инсталляциями и бесплатным Wi-Fi.</div>
+            <div class="card-tags"><span class="tag">Utopia</span><span class="tag">Развитие</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🐙</div><div><div class="card-title">Кальмар весом 400 кг пойман в Сапфировом море</div><div class="card-subtitle">Вчера • Природа</div></div></div>
+            <div class="card-content">Рыбаки из Nova Marina вытащили гигантского кальмара. Учёные уже заявили: «Это крупнейший экземпляр за 200 лет». Зверь жив и передан в морский заповедник.</div>
+            <div class="card-tags"><span class="tag">Природа</span><span class="tag hot">Хит</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🎭</div><div><div class="card-title">Фестиваль «Три Луны» — 20 февраля</div><div class="card-subtitle">3 дня назад • Культура</div></div></div>
+            <div class="card-content">Крупнейший музыкальный фестиваль в 8 городах. 200+ артистов, бесплатный вход до 25 лет.</div>
+            <div class="card-tags"><span class="tag hot">Событие</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🦆</div><div><div class="card-title">Утки захватили фонтан площадиককрон</div><div class="card-subtitle">3 дня назад • Юмор</div></div></div>
+            <div class="card-content">Стая из 47 уток устроила «постоянную резиденцию» в центральном фонтане Karington. Горожане делятся фотогалереями, а городская служба пока не знает, как их выгнать.</div>
+            <div class="card-tags"><span class="tag hot">😂 Мемы</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🌱</div><div><div class="card-title">Империя достигла углеродной нейтральности</div><div class="card-subtitle">Неделю назад • Экология</div></div></div>
+            <div class="card-content">Выбросы CO₂ полностью компенсированы. Цель — отрицательный след к 4135.</div>
+            <div class="card-tags"><span class="tag">Эко</span><span class="tag">Достижение</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🏆</div><div><div class="card-title">Финал имперского турнира по кибер-гладиаторам</div><div class="card-subtitle">Неделю назад • Спорт</div></div></div>
+            <div class="card-content">Победитель — легенда из NewYorkl «Shadow_X». Матч собрал 18 миллионов зрителей в прямом эфире на EmpTube.</div>
+            <div class="card-tags"><span class="tag">Спорт</span><span class="tag hot">🏆 Финал</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🎨</div><div><div class="card-title">Выставка «Империя глазами детей» в Karington</div><div class="card-subtitle">Неделю назад • Культура</div></div></div>
+            <div class="card-content">2400 рисунков от детей со всей Империи. Работа победителя (8 лет, Blumberg) будет напечатана на марке!</div>
+            <div class="card-tags"><span class="tag">Искусство</span><span class="tag new">Выставка</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🚇</div><div><div class="card-title">Метро Utopia расширяется: 3 новые линии</div><div class="card-subtitle">2 недели назад • Инфраструктура</div></div></div>
+            <div class="card-content">Зелёная, Золотая и Сапфировая линии. 18 новых станций. Завершение — конец 4129 года.</div>
+            <div class="card-tags"><span class="tag">Utopia</span><span class="tag">Транспорт</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🔬</div><div><div class="card-title">Учёные Athenaeum создали лекарство от мигрени</div><div class="card-subtitle">2 недели назад • Медицина</div></div></div>
+            <div class="card-content">100 % эффективность, без побочных эффектов. Клинические испытания завершены. Выход в продажу — март 4129.</div>
+            <div class="card-tags"><span class="tag">Медицина</span><span class="tag hot">Прорыв</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🎬</div><div><div class="card-title">Фильм «Основатель» собрал 500M ₭ за выходные</div><div class="card-subtitle">2 недели назад • Кино</div></div></div>
+            <div class="card-content">Историческая драма о George Karin. Рекорд проката! Критики называют «фильмом десятилетия».</div>
+            <div class="card-tags"><span class="tag hot">🎬 Кино</span><span class="tag">Рекорд</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🌊</div><div><div class="card-title">В Nova Marina заметили редкого голубого кита</div><div class="card-subtitle">3 недели назад • Природа</div></div></div>
+            <div class="card-content">Последний раз видели 80 лет назад! Учёные следят за миграцией. Туристы уже бронируют лодки для наблюдения.</div>
+            <div class="card-tags"><span class="tag">Природа</span><span class="tag new">Редкость</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">⚽</div><div><div class="card-title">NewYorkl выиграл Имперскую футбольную лигу</div><div class="card-subtitle">3 недели назад • Спорт</div></div></div>
+            <div class="card-content">Финал 3:2 против Karington. Победный гол на 89-й минуте! Улицы NewYorkl праздновали всю ночь.</div>
+            <div class="card-tags"><span class="tag">Спорт</span><span class="tag hot">⚽ Футбол</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🍔</div><div><div class="card-title">Открылся первый подводный ресторан в Nova Marina</div><div class="card-subtitle">3 недели назад • Гастрономия</div></div></div>
+            <div class="card-content">Панорамные окна на глубине 15 метров. Видны косяки рыб, скаты, акулы. Столик — от 5000 ₭. Бронь на 6 месяцев вперёд!</div>
+            <div class="card-tags"><span class="tag hot">Ресторан</span><span class="tag new">Уникально</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">📱</div><div><div class="card-title">MeandEmp добавил голосовые сообщения</div><div class="card-subtitle">Месяц назад • Технологии</div></div></div>
+            <div class="card-content">Теперь можно отправлять аудио до 5 минут. Качество HD, автоматическая расшифровка в текст.</div>
+            <div class="card-tags"><span class="tag new">Обновление</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🎪</div><div><div class="card-title">Цирк «Звёзды Империи» в турне по 12 городам</div><div class="card-subtitle">Месяц назад • Развлечения</div></div></div>
+            <div class="card-content">Акробаты, клоуны, дрессированные тигры, голографические шоу. Билеты от 800 ₭. Расписание на сайте.</div>
+            <div class="card-tags"><span class="tag">Цирк</span><span class="tag">Турне</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🌾</div><div><div class="card-title">Рекордный урожай: +40 % к прошлому году</div><div class="card-subtitle">Месяц назад • Сельское хозяйство</div></div></div>
+            <div class="card-content">Новые технологии вертикальных ферм. Империя полностью обеспечивает себя продовольствием впервые за 200 лет!</div>
+            <div class="card-tags"><span class="tag">Сельское хозяйство</span><span class="tag hot">Рекорд</span></div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🏅</div><div><div class="card-title">Имперская олимпиада 4130 пройдёт в Crystallis</div><div class="card-subtitle">Месяц назад • Спорт</div></div></div>
+            <div class="card-content">Впервые в горном городе! 89 стран, 340 дисциплин. Строительство олимпийской деревни уже началось.</div>
+            <div class="card-tags"><span class="tag">Олимпиада</span><span class="tag new">4130</span></div>
+        </div>
+    </div>
+
+    <!-- ===== PROJECTS ===== -->
+    <div id="projects" class="content-section">
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🚀</div><div><div class="card-title">Космодром «Новый горизонт»</div><div class="card-subtitle">Запуск: 4132</div></div></div>
+            <div class="card-content">Первый гражданский космопорт. Рейсы на орбитальную станцию. Бюджет: 2,4 трлн ₭.</div>
+            <div class="card-tags"><span class="tag hot">🔥 Мега-проект</span><span class="tag">Космос</span></div>
+            <button class="project-join-btn" onclick="joinProject('Космодром Новый горизонт')">✨ Вступить в проект</button>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🌐</div><div><div class="card-title">EmpNet 2.0</div><div class="card-subtitle">В разработке</div></div></div>
+            <div class="card-content">Квантовый интернет. Скорость ×1000. Полное покрытие к 4131 году.</div>
+            <div class="card-tags"><span class="tag new">Инфраструктура</span><span class="tag">Tech</span></div>
+            <button class="project-join-btn" onclick="joinProject('EmpNet 2.0')">✨ Вступить в проект</button>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🏫</div><div><div class="card-title">Университет Будущего</div><div class="card-subtitle">Открытие: осень 4129</div></div></div>
+            <div class="card-content">50 000 студентов. AI-преподаватели, VR-лаборатории, бесплатное обучение топ-10 %.</div>
+            <div class="card-tags"><span class="tag">Образование</span><span class="tag hot">Набор открыт</span></div>
+            <button class="project-join-btn" onclick="joinProject('Университет Будущего')">✨ Вступить в проект</button>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🏥</div><div><div class="card-title">Программа «Здоровье нации»</div><div class="card-subtitle">Запущена в 4129</div></div></div>
+            <div class="card-content">Бесплатная генетическая диагностика. AI-мониторинг 24/7. Цель: 95 лет средняя продолжительность.</div>
+            <div class="card-tags"><span class="tag">Здоровье</span><span class="tag new">Новинка</span></div>
+            <button class="project-join-btn" onclick="joinProject('Здоровье нации')">✨ Вступить в проект</button>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🎨</div><div><div class="card-title">Голографический музей</div><div class="card-subtitle">Открыт в 4128</div></div></div>
+            <div class="card-content">Первый в мире полностью голографический музей истории. Оживающие исторические сцены.</div>
+            <div class="card-tags"><span class="tag">Культура</span><span class="tag">Инновации</span></div>
+            <button class="project-join-btn" onclick="joinProject('Голографический музей')">✨ Вступить в проект</button>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🌉</div><div><div class="card-title">Мост «Единство» — самый длинный в мире</div><div class="card-subtitle">Строительство: 4129–4133</div></div></div>
+            <div class="card-content">Соединит NewYorkl и Paradise Piece. 48 км над океаном. Магнитный поезд пройдёт за 8 минут.</div>
+            <div class="card-tags"><span class="tag hot">Мега-проект</span><span class="tag">Инфраструктура</span></div>
+            <button class="project-join-btn" onclick="joinProject('Мост Единство')">✨ Вступить в проект</button>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🔋</div><div><div class="card-title">Проект «Солнечный пояс»</div><div class="card-subtitle">Запуск: 4130</div></div></div>
+            <div class="card-content">Солнечные панели вдоль экватора. Обеспечат 70 % энергии Империи. Инвестиции: 8 трлн ₭.</div>
+            <div class="card-tags"><span class="tag">Энергетика</span><span class="tag new">Эко</span></div>
+            <button class="project-join-btn" onclick="joinProject('Солнечный пояс')">✨ Вступить в проект</button>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🏙️</div><div><div class="card-title">Плавучий город «Нептун»</div><div class="card-subtitle">Концепция 4131</div></div></div>
+            <div class="card-content">Полностью автономный плавучий город на 500 000 жителей. Прототип будет построен возле Nova Marina.</div>
+            <div class="card-tags"><span class="tag hot">Футуризм</span><span class="tag">Архитектура</span></div>
+            <button class="project-join-btn" onclick="joinProject('Плавучий город Нептун')">✨ Вступить в проект</button>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🚁</div><div><div class="card-title">Аэротакси в 15 городах</div><div class="card-subtitle">Тестирование 4129</div></div></div>
+            <div class="card-content">Беспилотные летающие такси. Скорость 200 км/ч, бесшумные, электрические. Полный запуск — 4130.</div>
+            <div class="card-tags"><span class="tag">Транспорт</span><span class="tag new">Тестируется</span></div>
+            <button class="project-join-btn" onclick="joinProject('Аэротакси')">✨ Вступить в проект</button>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🧬</div><div><div class="card-title">Центр генетических исследований</div><div class="card-subtitle">Открытие 4130</div></div></div>
+            <div class="card-content">В Athenaeum. Изучение долголетия, лечение генетических болезней. Цель: средняя продолжительность жизни 100 лет к 4140.</div>
+            <div class="card-tags"><span class="tag">Медицина</span><span class="tag">Наука</span></div>
+            <button class="project-join-btn" onclick="joinProject('Центр генетических исследований')">✨ Вступить в проект</button>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-icon">🌳</div><div><div class="card-title">«Зелёный щит» — 1 миллиард деревьев</div><div class="card-subtitle">4125–4135</div></div></div>
+            <div class="card-content">Посадка 1 млрд деревьев за 10 лет. Уже посажено 680 млн. Программа компенсирует весь CO₂ Империи.</div>
+            <div class="card-tags"><span class="tag">Экология</span><span class="tag hot">68 % готово</span></div>
+            <button class="project-join-btn" onclick="joinProject('Зелёный щит')">✨ Вступить в проект</button>
+        </div>
+    </div>
+
+    <!-- ===== MAP ===== -->
+    <div id="map" class="content-section">
+        <div class="map-container">
+            <div class="map-title-section">
+                <h2 class="map-main-title">🗺️ Карта Центрального округа</h2>
+                <p class="map-subtitle">Исторический центр Империи Karin</p>
+            </div>
+            
+            <div class="map-image-wrapper">
+                <img src="map.png" alt="Карта Центрального округа" class="map-image" id="mapImage">
+                <div class="map-controls">
+                    <button class="map-control-btn" onclick="zoomMap(1.2)" title="Увеличить">🔍+</button>
+                    <button class="map-control-btn" onclick="zoomMap(0.8)" title="Уменьшить">🔍−</button>
+                    <button class="map-control-btn" onclick="resetMap()" title="Сбросить">↺</button>
+                </div>
+            </div>
+
+            <div class="region-info-card">
+                <div class="region-header">
+                    <span class="region-icon">🏛️</span>
+                    <span class="region-title">О Центральном округе</span>
+                </div>
+                <p class="region-description">
+                    Сердце Империи Karin. Здесь расположены важнейшие города, военные базы и исторические земли. 
+                    Округ омывается реками Emerald и окружён стратегическими территориями.
+                </p>
+            </div>
+
+            <h3 class="regions-list-title">📍 Регионы Центрального округа:</h3>
+
+            <div class="card region-card">
+                <div class="card-header">
+                    <div class="card-icon">🏰</div>
+                    <div>
+                        <div class="card-title">Goodland</div>
+                        <div class="card-subtitle">Северные земли</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    Северный регион с богатой историей. Сельскохозяйственные угодья, древние замки. Граничит с историческими военными укреплениями.
+                </div>
+                <div class="card-tags">
+                    <span class="tag">Север</span>
+                    <span class="tag">Сельское хозяйство</span>
+                </div>
+            </div>
+
+            <div class="card region-card">
+                <div class="card-header">
+                    <div class="card-icon">👑</div>
+                    <div>
+                        <div class="card-title">Emperto</div>
+                        <div class="card-subtitle">Императорский город</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    Один из главных городов округа. Императорские резиденции, административные здания, культурные центры.
+                </div>
+                <div class="card-tags">
+                    <span class="tag hot">Императорский</span>
+                    <span class="tag">Администрация</span>
+                </div>
+            </div>
+
+            <div class="card region-card">
+                <div class="card-header">
+                    <div class="card-icon">💎</div>
+                    <div>
+                        <div class="card-title">Emerald</div>
+                        <div class="card-subtitle">Изумрудная река</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    Регион вдоль реки Emerald. Живописные берега, торговые пути, речной порт. Название происходит от изумрудного оттенка воды.
+                </div>
+                <div class="card-tags">
+                    <span class="tag new">Река</span>
+                    <span class="tag">Торговля</span>
+                </div>
+            </div>
+
+            <div class="card region-card">
+                <div class="card-header">
+                    <div class="card-icon">🏡</div>
+                    <div>
+                        <div class="card-title">Fab Rico</div>
+                        <div class="card-subtitle">Восточный район</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    Восточная часть округа. Малые города, деревни, фабрики. Развитая промышленность и ремесленничество.
+                </div>
+                <div class="card-tags">
+                    <span class="tag">Восток</span>
+                    <span class="tag">Промышленность</span>
+                </div>
+            </div>
+
+            <div class="card region-card">
+                <div class="card-header">
+                    <div class="card-icon">🌲</div>
+                    <div>
+                        <div class="card-title">Woodland</div>
+                        <div class="card-subtitle">Лесной край</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    Крупнейший лесной массив округа. Заповедники, охотничьи угодья, деревообрабатывающие предприятия. Экологически чистая зона.
+                </div>
+                <div class="card-tags">
+                    <span class="tag">Леса</span>
+                    <span class="tag new">Эко-зона</span>
+                </div>
+            </div>
+
+            <div class="card region-card">
+                <div class="card-header">
+                    <div class="card-icon">🏛️</div>
+                    <div>
+                        <div class="card-title">Mount Land</div>
+                        <div class="card-subtitle">Горная местность</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    Горный регион с живописными пейзажами. Добыча полезных ископаемых, туристические маршруты, горнолыжные курорты.
+                </div>
+                <div class="card-tags">
+                    <span class="tag">Горы</span>
+                    <span class="tag">Туризм</span>
+                </div>
+            </div>
+
+            <div class="card region-card">
+                <div class="card-header">
+                    <div class="card-icon">⭐</div>
+                    <div>
+                        <div class="card-title">Center</div>
+                        <div class="card-subtitle">Центр округа</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    Географический и политический центр. Транспортный узел, соединяющий все регионы. Штаб-квартиры крупных компаний.
+                </div>
+                <div class="card-tags">
+                    <span class="tag hot">Центр</span>
+                    <span class="tag">Транспорт</span>
+                </div>
+            </div>
+
+            <div class="card region-card">
+                <div class="card-header">
+                    <div class="card-icon">🌴</div>
+                    <div>
+                        <div class="card-title">Paradise Piece</div>
+                        <div class="card-subtitle">Райский уголок</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    Южная курортная зона. Тёплый климат, пляжи, spa-отели. Популярное место отдыха жителей округа.
+                </div>
+                <div class="card-tags">
+                    <span class="tag hot">Курорт</span>
+                    <span class="tag">Юг</span>
+                </div>
+            </div>
+
+            <div class="card region-card">
+                <div class="card-header">
+                    <div class="card-icon">👑</div>
+                    <div>
+                        <div class="card-title">King Palace</div>
+                        <div class="card-subtitle">Королевский дворец</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    Резиденция монархов прошлых веков. Музейный комплекс, парки, исторические памятники. Охраняемая территория ЮНЕСКО.
+                </div>
+                <div class="card-tags">
+                    <span class="tag hot">Дворец</span>
+                    <span class="tag">История</span>
+                </div>
+            </div>
+
+            <div class="card region-card">
+                <div class="card-header">
+                    <div class="card-icon">🏖️</div>
+                    <div>
+                        <div class="card-title">Eco-Beach Land</div>
+                        <div class="card-subtitle">Экологический пляж</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    Западное побережье с чистейшими пляжами. Эко-отели, программы по охране природы, морской заповедник.
+                </div>
+                <div class="card-tags">
+                    <span class="tag new">Эко</span>
+                    <span class="tag">Пляжи</span>
+                </div>
+            </div>
+
+            <div class="card region-card">
+                <div class="card-header">
+                    <div class="card-icon">💰</div>
+                    <div>
+                        <div class="card-title">Gold Land</div>
+                        <div class="card-subtitle">Золотая земля</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    Регион с богатыми месторождениями золота. Исторически — финансовый центр округа. Банки, биржи, ювелирные производства.
+                </div>
+                <div class="card-tags">
+                    <span class="tag hot">Золото</span>
+                    <span class="tag">Финансы</span>
+                </div>
+            </div>
+
+            <div class="card region-card">
+                <div class="card-header">
+                    <div class="card-icon">📚</div>
+                    <div>
+                        <div class="card-title">Histor-Land</div>
+                        <div class="card-subtitle">Историческая земля</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    Музей под открытым небом. Археологические раскопки, древние руины, исторические реконструкции. Место паломничества историков.
+                </div>
+                <div class="card-tags">
+                    <span class="tag">История</span>
+                    <span class="tag">Археология</span>
+                </div>
+            </div>
+
+            <div class="card region-card">
+                <div class="card-header">
+                    <div class="card-icon">🚀</div>
+                    <div>
+                        <div class="card-title">New-future Land</div>
+                        <div class="card-subtitle">Земля будущего</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    Технологический хаб. Стартапы, исследовательские центры, инновационные производства. Самый молодой регион округа.
+                </div>
+                <div class="card-tags">
+                    <span class="tag new">Tech</span>
+                    <span class="tag hot">Инновации</span>
+                </div>
+            </div>
+
+            <div class="card region-card">
+                <div class="card-header">
+                    <div class="card-icon">🏙️</div>
+                    <div>
+                        <div class="card-title">Lagootro City</div>
+                        <div class="card-subtitle">Восточный порт</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    Крупный портовый город на востоке. Международная торговля, логистические центры, морской флот. Ворота округа в восточные земли.
+                </div>
+                <div class="card-tags">
+                    <span class="tag">Порт</span>
+                    <span class="tag">Торговля</span>
+                </div>
+            </div>
+
+            <div class="card region-card">
+                <div class="card-header">
+                    <div class="card-icon">🏡</div>
+                    <div>
+                        <div class="card-title">Home Rico</div>
+                        <div class="card-subtitle">Домашний уют</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    Жилой регион с развитой инфраструктурой. Коттеджные посёлки, парки, школы, больницы. Идеальное место для семейной жизни.
+                </div>
+                <div class="card-tags">
+                    <span class="tag">Жильё</span>
+                    <span class="tag">Семьи</span>
+                </div>
+            </div>
+
+            <div class="card region-card">
+                <div class="card-header">
+                    <div class="card-icon">⚔️</div>
+                    <div>
+                        <div class="card-title">Military Bases</div>
+                        <div class="card-subtitle">Военные базы (3 объекта)</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    Стратегические военные объекты: "History Line" (север), "GEC" (восток), "South Lawn" (юг). Охраняют границы округа и всей Империи.
+                </div>
+                <div class="card-tags">
+                    <span class="tag hot">⚔️ Военные</span>
+                    <span class="tag">Безопасность</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SHOP ===== -->
+    <div id="shop" class="content-section">
+        <div class="shop-category-card" onclick="openShopCategory('tech')">
+            <div class="shop-category-icon">📱</div>
+            <div class="shop-category-info">
+                <div class="shop-category-title">TechVault</div>
+                <div class="shop-category-subtitle">Электроника и гаджеты</div>
+                <div class="shop-category-count">2 847 товаров</div>
+            </div>
+            <div class="shop-arrow">→</div>
+        </div>
+
+        <div class="shop-category-card" onclick="openShopCategory('fashion')">
+            <div class="shop-category-icon">👗</div>
+            <div class="shop-category-info">
+                <div class="shop-category-title">LuxeWardrobe</div>
+                <div class="shop-category-subtitle">Одежда и аксессуары</div>
+                <div class="shop-category-count">8 124 товаров</div>
+            </div>
+            <div class="shop-arrow">→</div>
+        </div>
+
+        <div class="shop-category-card" onclick="openShopCategory('home')">
+            <div class="shop-category-icon">🏠</div>
+            <div class="shop-category-info">
+                <div class="shop-category-title">HomeHaven</div>
+                <div class="shop-category-subtitle">Дом и интерьер</div>
+                <div class="shop-category-count">5 632 товаров</div>
+            </div>
+            <div class="shop-arrow">→</div>
+        </div>
+
+        <div class="shop-category-card" onclick="openShopCategory('food')">
+            <div class="shop-category-icon">🍕</div>
+            <div class="shop-category-info">
+                <div class="shop-category-title">FreshMarket</div>
+                <div class="shop-category-subtitle">Еда и продукты</div>
+                <div class="shop-category-count">12 456 товаров</div>
+            </div>
+            <div class="shop-arrow">→</div>
+        </div>
+
+        <div class="shop-category-card" onclick="openShopCategory('books')">
+            <div class="shop-category-icon">📚</div>
+            <div class="shop-category-info">
+                <div class="shop-category-title">BookNest</div>
+                <div class="shop-category-subtitle">Книги и журналы</div>
+                <div class="shop-category-count">45 892 товаров</div>
+            </div>
+            <div class="shop-arrow">→</div>
+        </div>
+
+        <div class="shop-category-card" onclick="openShopCategory('sports')">
+            <div class="shop-category-icon">⚽</div>
+            <div class="shop-category-info">
+                <div class="shop-category-title">ActiveLife</div>
+                <div class="shop-category-subtitle">Спорт и фитнес</div>
+                <div class="shop-category-count">3 241 товаров</div>
+            </div>
+            <div class="shop-arrow">→</div>
+        </div>
+
+        <div class="shop-category-card" onclick="openShopCategory('beauty')">
+            <div class="shop-category-icon">💄</div>
+            <div class="shop-category-info">
+                <div class="shop-category-title">GlowBeauty</div>
+                <div class="shop-category-subtitle">Красота и здоровье</div>
+                <div class="shop-category-count">6 788 товаров</div>
+            </div>
+            <div class="shop-arrow">→</div>
+        </div>
+
+        <div class="shop-category-card" onclick="openShopCategory('toys')">
+            <div class="shop-category-icon">🧸</div>
+            <div class="shop-category-info">
+                <div class="shop-category-title">ToyWonderland</div>
+                <div class="shop-category-subtitle">Игрушки и детское</div>
+                <div class="shop-category-count">4 567 товаров</div>
+            </div>
+            <div class="shop-arrow">→</div>
+        </div>
+
+        <div class="shop-category-card" onclick="openShopCategory('auto')">
+            <div class="shop-category-icon">🚗</div>
+            <div class="shop-category-info">
+                <div class="shop-category-title">AutoMasters</div>
+                <div class="shop-category-subtitle">Авто и мото</div>
+                <div class="shop-category-count">2 134 товаров</div>
+            </div>
+            <div class="shop-arrow">→</div>
+        </div>
+
+        <div class="shop-category-card" onclick="openShopCategory('music')">
+            <div class="shop-category-icon">🎸</div>
+            <div class="shop-category-info">
+                <div class="shop-category-title">SoundWave</div>
+                <div class="shop-category-subtitle">Музыка и инструменты</div>
+                <div class="shop-category-count">1 892 товаров</div>
+            </div>
+            <div class="shop-arrow">→</div>
+        </div>
+
+        <div class="shop-category-card" onclick="openShopCategory('pets')">
+            <div class="shop-category-icon">🐾</div>
+            <div class="shop-category-info">
+                <div class="shop-category-title">PetParadise</div>
+                <div class="shop-category-subtitle">Товары для животных</div>
+                <div class="shop-category-count">3 456 товаров</div>
+            </div>
+            <div class="shop-arrow">→</div>
+        </div>
+
+        <div class="shop-category-card" onclick="openShopCategory('garden')">
+            <div class="shop-category-icon">🌻</div>
+            <div class="shop-category-info">
+                <div class="shop-category-title">GreenThumb</div>
+                <div class="shop-category-subtitle">Сад и огород</div>
+                <div class="shop-category-count">2 678 товаров</div>
+            </div>
+            <div class="shop-arrow">→</div>
+        </div>
+
+        <div class="shop-category-card" onclick="openShopCategory('art')">
+            <div class="shop-category-icon">🎨</div>
+            <div class="shop-category-info">
+                <div class="shop-category-title">ArtistryHub</div>
+                <div class="shop-category-subtitle">Искусство и творчество</div>
+                <div class="shop-category-count">1 945 товаров</div>
+            </div>
+            <div class="shop-arrow">→</div>
+        </div>
+
+        <div class="shop-category-card" onclick="openShopCategory('jewelry')">
+            <div class="shop-category-icon">💎</div>
+            <div class="shop-category-info">
+                <div class="shop-category-title">DiamondLux</div>
+                <div class="shop-category-subtitle">Ювелирные изделия</div>
+                <div class="shop-category-count">892 товаров</div>
+            </div>
+            <div class="shop-arrow">→</div>
+        </div>
+
+        <div class="shop-category-card" onclick="openShopCategory('office')">
+            <div class="shop-category-icon">🖊️</div>
+            <div class="shop-category-info">
+                <div class="shop-category-title">OfficeHub</div>
+                <div class="shop-category-subtitle">Канцелярия и офис</div>
+                <div class="shop-category-count">2 234 товаров</div>
+            </div>
+            <div class="shop-arrow">→</div>
+        </div>
+    </div>
+
+    <!-- ===== CHATS ===== -->
+    <div id="chats" class="content-section">
+        <!-- Imperial / News channels -->
+        <div class="chat-item" onclick="openChat('emperor')">
+            <div class="chat-avatar">👑</div>
+            <div class="chat-info">
+                <div class="chat-name">Канал Империя</div>
+                <div class="chat-message">Новый указ о налоговых льготах для семей…</div>
+            </div>
+            <div class="chat-badge">2</div>
+        </div>
+        <div class="chat-item" onclick="openChat('imperial-news')">
+            <div class="chat-avatar">📰</div>
+            <div class="chat-info">
+                <div class="chat-name">Имперские новости</div>
+                <div class="chat-message">СРОЧНО: оранжерея открыта, вход бесплатный</div>
+            </div>
+            <div class="chat-badge">7</div>
+        </div>
+        <div class="chat-item" onclick="openChat('imperial-chronicle')">
+            <div class="chat-avatar">📜</div>
+            <div class="chat-info">
+                <div class="chat-name">Хроника Империи</div>
+                <div class="chat-message">Сегодня: день открытия Великой оранжереи</div>
+            </div>
+        </div>
+        <div class="chat-item" onclick="openChat('support')">
+            <div class="chat-avatar">👨‍💼</div>
+            <div class="chat-info">
+                <div class="chat-name">Имперская поддержка</div>
+                <div class="chat-message">Ваша заявка одобрена! Подробности →</div>
+            </div>
+            <div class="chat-badge">3</div>
+        </div>
+        <!-- Community -->
+        <div class="chat-item" onclick="openChat('youth')">
+            <div class="chat-avatar">👥</div>
+            <div class="chat-info">
+                <div class="chat-name">Молодёжь Utopia</div>
+                <div class="chat-message">@alex: кто на фестиваль в субботу?</div>
+            </div>
+            <div class="chat-badge">12</div>
+        </div>
+        <div class="chat-item" onclick="openChat('university')">
+            <div class="chat-avatar">🎓</div>
+            <div class="chat-info">
+                <div class="chat-name">Университет Будущего</div>
+                <div class="chat-message">Дни открытых дверей 25–26 февраля!</div>
+            </div>
+            <div class="chat-badge">1</div>
+        </div>
+        <div class="chat-item" onclick="openChat('travelers')">
+            <div class="chat-avatar">✈️</div>
+            <div class="chat-info">
+                <div class="chat-name">Путешественники Karin</div>
+                <div class="chat-message">Кто был на Paradise Piece?</div>
+            </div>
+            <div class="chat-badge">8</div>
+        </div>
+        <div class="chat-item" onclick="openChat('gamers')">
+            <div class="chat-avatar">🎮</div>
+            <div class="chat-info">
+                <div class="chat-name">Геймеры Империи</div>
+                <div class="chat-message">«Битва за Утопию» вышла!</div>
+            </div>
+            <div class="chat-badge">24</div>
+        </div>
+        <div class="chat-item" onclick="openChat('food')">
+            <div class="chat-avatar">🍕</div>
+            <div class="chat-info">
+                <div class="chat-name">Еда и рестораны</div>
+                <div class="chat-message">@kira: рецепт имперского борща!</div>
+            </div>
+            <div class="chat-badge">5</div>
+        </div>
+        <div class="chat-item" onclick="openChat('books')">
+            <div class="chat-avatar">📚</div>
+            <div class="chat-info">
+                <div class="chat-name">Книжный клуб</div>
+                <div class="chat-message">«Хроники империи» — горячее обсуждение</div>
+            </div>
+            <div class="chat-badge">4</div>
+        </div>
+        <div class="chat-item" onclick="openChat('animals')">
+            <div class="chat-avatar">🦆</div>
+            <div class="chat-info">
+                <div class="chat-name">Животные Империи</div>
+                <div class="chat-message">Утки Karington снова в новостях…</div>
+            </div>
+            <div class="chat-badge">9</div>
+        </div>
+    </div>
+
+    <!-- ===== EMPTUBE ===== -->
+    <div id="emptube" class="content-section">
+        <div class="video-card">
+            <div class="video-thumbnail">🎬<div class="play-button">▶</div></div>
+            <div class="video-info"><div class="video-title">LIVE: Обращение империя к нации</div><div class="video-meta">👁 2.4M • Сейчас в эфире</div></div>
+        </div>
+        <div class="video-card">
+            <div class="video-thumbnail" style="background:linear-gradient(135deg,#ff6b6b,#ee5a6f)">🎸<div class="play-button">▶</div></div>
+            <div class="video-info"><div class="video-title">Фестиваль «Три Луны» 4129 — ПОЛНЫЙ КОНЦЕРТ</div><div class="video-meta">👁 892K • 2 дня • Музыка</div></div>
+        </div>
+        <div class="video-card">
+            <div class="video-thumbnail" style="background:linear-gradient(135deg,#4ecdc4,#44a08d)">🏛️<div class="play-button">▶</div></div>
+            <div class="video-info"><div class="video-title">Utopia: от колонн до небоскрёбов | 4K</div><div class="video-meta">👁 1.2M • 1 неделю • Путешествия</div></div>
+        </div>
+        <div class="video-card">
+            <div class="video-thumbnail" style="background:linear-gradient(135deg,#a29bfe,#6c5ce7)">🚀<div class="play-button">▶</div></div>
+            <div class="video-info"><div class="video-title">Космодром «Новый горизонт» — репортаж</div><div class="video-meta">👁 645K • 3 дня • Проекты</div></div>
+        </div>
+        <div class="video-card">
+            <div class="video-thumbnail" style="background:linear-gradient(135deg,#fdcb6e,#e17055)">🎓<div class="play-button">▶</div></div>
+            <div class="video-info"><div class="video-title">Как поступить в Университет Будущего?</div><div class="video-meta">👁 428K • 5 дней • Образование</div></div>
+        </div>
+        <div class="video-card">
+            <div class="video-thumbnail" style="background:linear-gradient(135deg,#74b9ff,#0984e3)">🎮<div class="play-button">▶</div></div>
+            <div class="video-info"><div class="video-title">ПЕРВЫЙ ВЗГЛЯД: «Битва за Утопию» VR</div><div class="video-meta">👁 1.8M • 1 день • Игры</div></div>
+        </div>
+        <div class="video-card">
+            <div class="video-thumbnail" style="background:linear-gradient(135deg,#fd79a8,#e84393)">🏰<div class="play-button">▶</div></div>
+            <div class="video-info"><div class="video-title">Brüghem: первая столица | 4129 лет</div><div class="video-meta">👁 524K • 4 дня • История</div></div>
+        </div>
+        <div class="video-card">
+            <div class="video-thumbnail" style="background:linear-gradient(135deg,#55efc4,#00b894)">🎭<div class="play-button">▶</div></div>
+            <div class="video-info"><div class="video-title">Королевский театр Karington — премьера</div><div class="video-meta">👁 312K • 6 дней • Культура</div></div>
+        </div>
+        <div class="video-card">
+            <div class="video-thumbnail" style="background:linear-gradient(135deg,#ffeaa7,#fdcb6e)">🏙️<div class="play-button">▶</div></div>
+            <div class="video-info"><div class="video-title">NewYorkl за 24 часа | Всё успеть</div><div class="video-meta">👁 978K • 3 дня • Путешествия</div></div>
+        </div>
+        <div class="video-card">
+            <div class="video-thumbnail" style="background:linear-gradient(135deg,#81ecec,#00cec9)">🏨<div class="play-button">▶</div></div>
+            <div class="video-info"><div class="video-title">Blumberg: 7 лучших отелей</div><div class="video-meta">👁 445K • 1 неделю • Путешествия</div></div>
+        </div>
+        <div class="video-card">
+            <div class="video-thumbnail" style="background:linear-gradient(135deg,#fab1a0,#e17055)">🍕<div class="play-button">▶</div></div>
+            <div class="video-info"><div class="video-title">Уличная еда в 8 городах Империи</div><div class="video-meta">👁 1.1M • 2 дня • Еда</div></div>
+        </div>
+        <div class="video-card">
+            <div class="video-thumbnail" style="background:linear-gradient(135deg,#dfe6e9,#b2bec3)">🏔️<div class="play-button">▶</div></div>
+            <div class="video-info"><div class="video-title">Crystallis Heights: жизнь в облаках</div><div class="video-meta">👁 687K • 5 дней • Документ</div></div>
+        </div>
+        <div class="video-card">
+            <div class="video-thumbnail" style="background:linear-gradient(135deg,#a29bfe,#6c5ce7)">🌊<div class="play-button">▶</div></div>
+            <div class="video-info"><div class="video-title">Nova Marina: плавучий город</div><div class="video-meta">👁 1.5M • 1 неделю • Tech</div></div>
+        </div>
+        <div class="video-card">
+            <div class="video-thumbnail" style="background:linear-gradient(135deg,#00b894,#00cec9)">🌳<div class="play-button">▶</div></div>
+            <div class="video-info"><div class="video-title">Verdant Core: углеродная нейтральность</div><div class="video-meta">👁 823K • 4 дня • Экология</div></div>
+        </div>
+        <div class="video-card">
+            <div class="video-thumbnail" style="background:linear-gradient(135deg,#ff7675,#d63031)">🎉<div class="play-button">▶</div></div>
+            <div class="video-info"><div class="video-title">День Империи 4129 — полный парад</div><div class="video-meta">👁 3.2M • 2 недели • События</div></div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<!-- ============ CHAT ROOM OVERLAYS ============ -->
+
+<!-- EMPEROR -->
+
+<div id="chat-emperor" class="chat-room">
+    <div class="chat-room-header"><span class="back-btn" onclick="closeChat()">←</span><span class="chat-room-title">👑 Канал Империя</span></div>
+    <div class="chat-messages">
+        <div class="message received"><div class="message-author">Империя Karin — Официально</div><div class="message-text">Graждане! Augof Kronos подписал указ о новых налоговых льготах для семей с детьми до 18 лет. Снижение на 30 %.</div><div class="message-time">10:00</div></div>
+        <div class="message received"><div class="message-author">Империя Karin — Официально</div><div class="message-text">Льготы распространяются на все города Империи. Подробности в разделе «Заявки».</div><div class="message-time">10:02</div></div>
+        <div class="message received"><div class="message-author">Империя Karin — Официально</div><div class="message-text">Великая имперская оранжерея открыта! Приглашаем всех. Адрес: центр Utopia, аллея Колонн.</div><div class="message-time">11:30</div></div>
+        <div class="message received"><div class="message-author">Империя Karin — Официально</div><div class="message-text">Напоминаем: ремонт дорог в NewYorkl идёт с 10:00 до 22:00. Просим использовать альтернативные маршруты.</div><div class="message-time">12:00</div></div>
+    </div>
+</div>
+
+<!-- IMPERIAL NEWS -->
+
+<div id="chat-imperial-news" class="chat-room">
+    <div class="chat-room-header"><span class="back-btn" onclick="closeChat()">←</span><span class="chat-room-title">📰 Имперские новости</span></div>
+    <div class="chat-messages">
+        <div class="message received"><div class="message-author">NewsFeed</div><div class="message-text">СРОЧНО: Великая имперская оранжерея официально открыта. Вход — бесплатный!</div><div class="message-time">09:00</div></div>
+        <div class="message received"><div class="message-author">NewsFeed</div><div class="message-text">Кальмар весом 400 кг пойман рыбаками Nova Marina. Отправлен в заповедник.</div><div class="message-time">09:15</div></div>
+        <div class="message received"><div class="message-author">NewsFeed</div><div class="message-text">Утки снова захватили фонтан Каринтон. Пока 47 штук. Городская служба разводит руками.</div><div class="message-time">09:42</div></div>
+        <div class="message received"><div class="message-author">NewsFeed</div><div class="message-text">Парк возле собора Летучей Мыши открыт для посещения. Вход свободный.</div><div class="message-time">10:10</div></div>
+        <div class="message received"><div class="message-author">NewsFeed</div><div class="message-text">Голоптер мэра Blumberg разбил окно ратуши и приземлился в фонтан. Никто не пострадал.</div><div class="message-time">11:05</div></div>
+    </div>
+</div>
+
+<!-- IMPERIAL CHRONICLE -->
+
+<div id="chat-imperial-chronicle" class="chat-room">
+    <div class="chat-room-header"><span class="back-btn" onclick="closeChat()">←</span><span class="chat-room-title">📜 Хроника Империи</span></div>
+    <div class="chat-messages">
+        <div class="message received"><div class="message-author">Хроника</div><div class="message-text">Сегодня — день открытия Великой оранжереи. Она стала крупнейшимботаническим объектом за последние 200 лет.</div><div class="message-time">08:00</div></div>
+        <div class="message received"><div class="message-author">Хроника</div><div class="message-text">Напомним: оранжерея содержит 12 000 редких видов и занимает 30 гектаров в центре Utopia.</div><div class="message-time">08:05</div></div>
+        <div class="message received"><div class="message-author">Хроника</div><div class="message-text">Собор Летучей Мыши (4090) — до сих пор самый посещаемый архитектурный объект. Новый парк рядом обещают превратить в культовое место.</div><div class="message-time">09:30</div></div>
+        <div class="message received"><div class="message-author">Хроника</div><div class="message-text">MeandEmp исполнилось 7 дней. За это время: миллион пользователей, 400 тысяч чатов, 12 миллионов сообщений.</div><div class="message-time">10:00</div></div>
+    </div>
+</div>
+
+<!-- SUPPORT -->
+
+<div id="chat-support" class="chat-room">
+    <div class="chat-room-header"><span class="back-btn" onclick="closeChat()">←</span><span class="chat-room-title">👨‍💼 Имперская поддержка</span></div>
+    <div class="chat-messages">
+        <div class="message received"><div class="message-author">Поддержка</div><div class="message-text">Добрый день! Ваша заявка #4129-07654 одобрена. ID-карта будет готова к 15.02.</div><div class="message-time">14:00</div></div>
+        <div class="message sent"><div class="message-text">Отлично! А где забрать?</div><div class="message-time">14:03</div></div>
+        <div class="message received"><div class="message-author">Поддержка</div><div class="message-text">Можно забрать в любом МФЦ вашего города или заказать доставку — без дополнительной платы.</div><div class="message-time">14:05</div></div>
+        <div class="message sent"><div class="message-text">Заказываю доставку тогда. Спасибо!</div><div class="message-time">14:07</div></div>
+        <div class="message received"><div class="message-author">Поддержка</div><div class="message-text">Уже оформлена! Ожидайте в течение 2 дней. Если вопросы — пишем сюда 24/7.</div><div class="message-time">14:08</div></div>
+    </div>
+</div>
+
+<!-- YOUTH -->
+
+<div id="chat-youth" class="chat-room">
+    <div class="chat-room-header"><span class="back-btn" onclick="closeChat()">←</span><span class="chat-room-title">👥 Молодёжь Utopia</span></div>
+    <div class="chat-messages">
+        <div class="message received"><div class="message-author">@alex</div><div class="message-text">йоу, кто на фестиваль в субботу? говорят будет огонь 🔥</div><div class="message-time">14:23</div></div>
+        <div class="message received"><div class="message-author">@marina_k</div><div class="message-text">я иду 100%! взяла билеты ещё месяц назад</div><div class="message-time">14:25</div></div>
+        <div class="message received"><div class="message-author">@viktor_88</div><div class="message-text">кто-нибудь был на прошлогоднем? как там вообще?</div><div class="message-time">14:27</div></div>
+        <div class="message received"><div class="message-author">@luna_star</div><div class="message-text">прошлый год был эпичный! 3 дня, 8 сцен, куча артистов. в этом году обещают ещё круче</div><div class="message-time">14:30</div></div>
+        <div class="message received"><div class="message-author">@denis_ch</div><div class="message-text">а до 25 лет вход бесплатный? или это фейк?</div><div class="message-time">14:32</div></div>
+        <div class="message received"><div class="message-author">@alex</div><div class="message-text">не фейк, проверено! показываешь ID и заходишь</div><div class="message-time">14:33</div></div>
+        <div class="message sent"><div class="message-text">супер! значит встречаемся там ✨</div><div class="message-time">14:35</div></div>
+        <div class="message received"><div class="message-author">@marina_k</div><div class="message-text">давайте созвонимся в пятницу и договоримся где встретимся</div><div class="message-time">14:36</div></div>
+        <div class="message received"><div class="message-author">@luna_star</div><div class="message-text">а новый парк возле собора Летучей Мыши кто-нибудь видел? там просто красота 😍</div><div class="message-time">14:40</div></div>
+        <div class="message received"><div class="message-author">@alex</div><div class="message-text">да был сегодня! фонтан классный, кому-то там даже утки прилетели 😂</div><div class="message-time">14:42</div></div>
+    </div>
+</div>
+
+<!-- UNIVERSITY -->
+
+<div id="chat-university" class="chat-room">
+    <div class="chat-room-header"><span class="back-btn" onclick="closeChat()">←</span><span class="chat-room-title">🎓 Университет Будущего</span></div>
+    <div class="chat-messages">
+        <div class="message received"><div class="message-author">Университет</div><div class="message-text">Дни открытых дверей: 25–26 февраля! Приглашаем всех абитуриентов и их родителей.</div><div class="message-time">09:00</div></div>
+        <div class="message received"><div class="message-author">@student_2k</div><div class="message-text">а можно придти без записи?</div><div class="message-time">09:12</div></div>
+        <div class="message received"><div class="message-author">Университет</div><div class="message-text">Да! Без записи, без ограничений. Все факультеты открыты.</div><div class="message-time">09:15</div></div>
+        <div class="message sent"><div class="message-text">а VR-лаборатории тоже покажут?</div><div class="message-time">09:20</div></div>
+        <div class="message received"><div class="message-author">Университет</div><div class="message-text">Конечно! Особый стенд с демо-сессией VR. Можно сами попробовать.</div><div class="message-time">09:22</div></div>
+        <div class="message received"><div class="message-author">@student_2k</div><div class="message-text">отлично! буду!</div><div class="message-time">09:25</div></div>
+    </div>
+</div>
+
+<!-- TRAVELERS -->
+
+<div id="chat-travelers" class="chat-room">
+    <div class="chat-room-header"><span class="back-btn" onclick="closeChat()">←</span><span class="chat-room-title">✈️ Путешественники Karin</span></div>
+    <div class="chat-messages">
+        <div class="message received"><div class="message-author">@world_explorer</div><div class="message-text">кто был на Paradise Piece? стоит ехать? читал, что там реставрируют дороги</div><div class="message-time">09:15</div></div>
+        <div class="message received"><div class="message-author">@beach_lover</div><div class="message-text">был полгода назад — paradise в буквальном смысле! дороги тогда были ок, думаю ремонт для будущего сезона</div><div class="message-time">09:18</div></div>
+        <div class="message received"><div class="message-author">@travel_addict</div><div class="message-text">только дорого. но если есть бюджет — не пожалеешь</div><div class="message-time">09:22</div></div>
+        <div class="message received"><div class="message-author">@world_explorer</div><div class="message-text">а что насчёт Blumberg? думаю между ним и Paradise</div><div class="message-time">09:25</div></div>
+        <div class="message received"><div class="message-author">@mountain_girl</div><div class="message-text">Blumberg — другая история. если хочешь релакс и горы — туда. если пляж и экзотика — Paradise Piece</div><div class="message-time">09:28</div></div>
+        <div class="message sent"><div class="message-text">а кто-нибудь ездил в NewYorkl недавно? слышал там тоже ремонт</div><div class="message-time">09:30</div></div>
+        <div class="message received"><div class="message-author">@city_boy</div><div class="message-text">был на прошлой неделе! ремонт — это ничего, обход минут 10. сам город не спит реально 24/7</div><div class="message-time">09:32</div></div>
+        <div class="message received"><div class="message-author">@world_explorer</div><div class="message-text">ок, решается лето: Paradise Piece!</div><div class="message-time">09:35</div></div>
+    </div>
+</div>
+
+<!-- GAMERS -->
+
+<div id="chat-gamers" class="chat-room">
+    <div class="chat-room-header"><span class="back-btn" onclick="closeChat()">←</span><span class="chat-room-title">🎮 Геймеры Империи</span></div>
+    <div class="chat-messages">
+        <div class="message received"><div class="message-author">@pro_gamer_2k</div><div class="message-text">БРАТЬЯ! «Битва за Утопию» вышла наконец!! 🎮🎮🎮</div><div class="message-time">12:04</div></div>
+        <div class="message received"><div class="message-author">@xX_destroyer_Xx</div><div class="message-text">уже качаю! 120 гигов, но оно того стоит</div><div class="message-time">12:06</div></div>
+        <div class="message received"><div class="message-author">@cyber_ninja</div><div class="message-text">графика просто космос, видел стримы</div><div class="message-time">12:09</div></div>
+        <div class="message received"><div class="message-author">@luna_plays</div><div class="message-text">кто-нибудь уже пробовал VR-режим?</div><div class="message-time">12:12</div></div>
+        <div class="message received"><div class="message-author">@vr_master</div><div class="message-text">я уже 2 часа в VR, это нереально! ощущение что реально в Утопии ходишь</div><div class="message-time">12:15</div></div>
+        <div class="message sent"><div class="message-text">кто хочет в кооп? собираю команду на вечер</div><div class="message-time">12:18</div></div>
+        <div class="message received"><div class="message-author">@team_player</div><div class="message-text">я в деле! какой уровень?</div><div class="message-time">12:19</div></div>
+        <div class="message received"><div class="message-author">@sniper_elite</div><div class="message-text">и я! нужен хороший снайпер? 😎</div><div class="message-time">12:21</div></div>
+        <div class="message received"><div class="message-author">@pro_gamer_2k</div><div class="message-text">финальный турнир через неделю, призовой фонд 500K ₭. кто запишется?</div><div class="message-time">12:24</div></div>
+        <div class="message sent"><div class="message-text">записываемся командой! 🔥</div><div class="message-time">12:25</div></div>
+    </div>
+</div>
+
+<!-- FOOD -->
+
+<div id="chat-food" class="chat-room">
+    <div class="chat-room-header"><span class="back-btn" onclick="closeChat()">←</span><span class="chat-room-title">🍕 Еда и рестораны</span></div>
+    <div class="chat-messages">
+        <div class="message received"><div class="message-author">@kira</div><div class="message-text">кто-нибудь пробовал имперский борщ в ресте «Золотая тарелка» в Karington? это шедевр, серьёзно</div><div class="message-time">11:10</div></div>
+        <div class="message received"><div class="message-author">@foodie_max</div><div class="message-text">а у них же рецепт публичный? я видел его где-то</div><div class="message-time">11:13</div></div>
+        <div class="message received"><div class="message-author">@kira</div><div class="message-text">нет, секрет шефа. но можно попросить — он иногда делится 😄</div><div class="message-time">11:15</div></div>
+        <div class="message sent"><div class="message-text">а в Nova Marina есть что-то похожее? проезжаю на неделю</div><div class="message-time">11:18</div></div>
+        <div class="message received"><div class="message-author">@marina_taste</div><div class="message-text">есть! «Морской берег» на набережной — борщ с морепродуктами. звучит странно, но невозможно оторваться</div><div class="message-time">11:21</div></div>
+        <div class="message received"><div class="message-author">@foodie_max</div><div class="message-text">а у вас всё равно лучший — пицца в NewYorkl на 47 этаже с видом на город 🍕</div><div class="message-time">11:24</div></div>
+    </div>
+</div>
+
+<!-- BOOKS -->
+
+<div id="chat-books" class="chat-room">
+    <div class="chat-room-header"><span class="back-btn" onclick="closeChat()">←</span><span class="chat-room-title">📚 Книжный клуб</span></div>
+    <div class="chat-messages">
+        <div class="message received"><div class="message-author">@reader_pro</div><div class="message-text">ну наконец-то прочитал «Хроники Империи». автор просто гений, глава про основание Brüghem — это шедевр</div><div class="message-time">16:00</div></div>
+        <div class="message received"><div class="message-author">@bookworm_22</div><div class="message-text">согласен! а тебе не кажется что он слишком идеализирует George Karin?</div><div class="message-time">16:05</div></div>
+        <div class="message received"><div class="message-author">@reader_pro</div><div class="message-text">ну, он же основатель, ему полагается лавры 😄 но вообще да, в книге пропущены некоторые темные моменты</div><div class="message-time">16:08</div></div>
+        <div class="message sent"><div class="message-text">а что за тёмные моменты? интересно стало</div><div class="message-time">16:10</div></div>
+        <div class="message received"><div class="message-author">@bookworm_22</div><div class="message-text">читай главу 12, там про войну за торговые пути. автор обошёл это стороной, но есть другие источники</div><div class="message-time">16:13</div></div>
+        <div class="message received"><div class="message-author">@reader_pro</div><div class="message-text">в общем книга обязательная! следующей недели разбираем главу про Золотой век Brüghem</div><div class="message-time">16:15</div></div>
+    </div>
+</div>
+
+<!-- ANIMALS -->
+
+<div id="chat-animals" class="chat-room">
+    <div class="chat-room-header"><span class="back-btn" onclick="closeChat()">←</span><span class="chat-room-title">🦆 Животные Империи</span></div>
+    <div class="chat-messages">
+        <div class="message received"><div class="message-author">@nature_lover</div><div class="message-text">видели новости? утки каринтон снова в фонтане! уже 47 штук!</div><div class="message-time">10:00</div></div>
+        <div class="message received"><div class="message-author">@duck_fan</div><div class="message-text">я за утак! пусть живут! это же их фонтан теперь 😂🦆</div><div class="message-time">10:03</div></div>
+        <div class="message received"><div class="message-author">@nature_lover</div><div class="message-text">а кальмар 400 кг из Сапфирового моря видели фото? просто монстр</div><div class="message-time">10:08</div></div>
+        <div class="message sent"><div class="message-text">кальмар — это с ума сойти. а утки — просто лавина 😂</div><div class="message-time">10:10</div></div>
+        <div class="message received"><div class="message-author">@zoo_keeper</div><div class="message-text">кальмар уже в морском заповеднике. можно будет посмотреть через месяц, когда откроют экспозицию</div><div class="message-time">10:14</div></div>
+        <div class="message received"><div class="message-author">@duck_fan</div><div class="message-text">а кто-нибудь считал — если утки там зимуют уже второй год, может это уже коренной вид Karington? 🦆👑</div><div class="message-time">10:18</div></div>
+    </div>
+</div>
+
+<!-- ============ SETTINGS PANEL ============ -->
+
+<div class="overlay-dark" id="overlayDark" onclick="closeSettings(); closeLaws();"></div>
+<div class="settings-panel" id="settingsPanel">
+    <div class="settings-header">
+        <span class="settings-close" onclick="closeSettings()">✕</span>
+        <span class="settings-header-title">Профиль</span>
+    </div>
+    <div class="settings-avatar">👤</div>
+    <div class="settings-name">Гражданин Империи</div>
+    <div class="settings-id">ID: #KR-4129-88214</div>
+
+<div class="settings-section">
+    <div class="settings-section-title">Настройки</div>
+    <div class="settings-row">
+        <div class="settings-row-left">
+            <span class="settings-row-icon">🌙</span>
+            <div>
+                <div class="settings-row-text">Тёмная тема</div>
+                <div class="settings-row-sub">Комфорт глаз в ночное время</div>
+            </div>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()"></button>
+    </div>
+    <div class="settings-row">
+        <div class="settings-row-left">
+            <span class="settings-row-icon">🔔</span>
+            <div>
+                <div class="settings-row-text">Уведомления</div>
+                <div class="settings-row-sub">Включены</div>
+            </div>
+        </div>
+        <button class="theme-toggle on" style="background:linear-gradient(135deg,#4ecdc4,#44a08d)"></button>
+    </div>
+    <div class="settings-row">
+        <div class="settings-row-left">
+            <span class="settings-row-icon">🌐</span>
+            <div>
+                <div class="settings-row-text">Язык</div>
+                <div class="settings-row-sub">Русский</div>
+            </div>
+        </div>
+        <span style="font-size:0.82rem;color:var(--text-secondary);">Русский ▾</span>
+    </div>
+</div>
+
+<div class="settings-section">
+    <div class="settings-section-title">Аккаунт</div>
+    <button class="settings-btn"><span class="btn-icon">✏️</span> Редактировать профиль</button>
+    <button class="settings-btn"><span class="btn-icon">🔐</span> Безопасность</button>
+    <button class="settings-btn"><span class="btn-icon">📄</span> Политика конфиденциальности</button>
+    <button class="settings-btn"><span class="btn-icon">❓</span> Помощь и поддержка</button>
+</div>
+
+<div class="settings-section">
+    <div class="settings-section-title">Империя</div>
+    <button class="settings-btn" onclick="openLaws()"><span class="btn-icon">👑</span> Законы и реформы императора</button>
+</div>
+
+<button class="logout-btn" onclick="closeSettings()">🚪 Выйти из аккаунта</button>
+
+</div>
+
+<!-- ============ LAWS PANEL ============ -->
+
+<div class="laws-panel" id="lawsPanel">
+    <div class="settings-header">
+        <span class="settings-close" onclick="closeLaws()">←</span>
+        <span class="settings-header-title">👑 Законы и реформы</span>
+    </div>
+
+<div class="laws-content">
+    <div class="law-card">
+        <div class="law-header">
+            <div class="law-icon">📜</div>
+            <div>
+                <div class="law-title">Указ #4129-001 — Налоговые льготы для семей</div>
+                <div class="law-date">04.02.4129 • Augof Kronos</div>
+            </div>
+        </div>
+        <div class="law-content">
+            Семьи с детьми до 18 лет получают снижение налогов на 30%. Действует с 1 февраля 4129 года на всей территории Империи. Льготы применяются автоматически при наличии детей в базе данных.
+        </div>
+        <div class="law-status active">✓ Действует</div>
+    </div>
+
+    <div class="law-card">
+        <div class="law-header">
+            <div class="law-icon">💻</div>
+            <div>
+                <div class="law-title">Реформа #4129-002 — Цифровизация госуслуг</div>
+                <div class="law-date">02.02.4129 • Augof Kronos</div>
+            </div>
+        </div>
+        <div class="law-content">
+            План полной цифровизации всех государственных услуг к концу 4130 года. Каждый гражданин получит доступ ко всем услугам одним касанием через приложение MeandEmp.
+        </div>
+        <div class="law-status pending">⏳ В процессе</div>
+    </div>
+
+    <div class="law-card">
+        <div class="law-header">
+            <div class="law-icon">🏠</div>
+            <div>
+                <div class="law-title">Указ #4128-089 — Жилищная программа</div>
+                <div class="law-date">15.12.4128 • Augof Kronos</div>
+            </div>
+        </div>
+        <div class="law-content">
+            Льготная ипотека 2% годовых для молодых семей до 35 лет. Субсидии на первый взнос до 30%. Приоритет в новостройках. Программа рассчитана на 10 лет.
+        </div>
+        <div class="law-status active">✓ Действует</div>
+    </div>
+
+    <div class="law-card">
+        <div class="law-header">
+            <div class="law-icon">🌱</div>
+            <div>
+                <div class="law-title">Реформа #4128-065 — Углеродная нейтральность</div>
+                <div class="law-date">20.09.4128 • Augof Kronos</div>
+            </div>
+        </div>
+        <div class="law-content">
+            Империя Karin официально достигла углеродной нейтральности. Цель на 4135 год — отрицательный углеродный след. Все новые здания должны соответствовать эко-стандартам.
+        </div>
+        <div class="law-status active">✓ Достигнуто</div>
+    </div>
+
+    <div class="law-card">
+        <div class="law-header">
+            <div class="law-icon">🎓</div>
+            <div>
+                <div class="law-title">Указ #4128-042 — Образовательные гранты</div>
+                <div class="law-date">05.06.4128 • Augof Kronos</div>
+            </div>
+        </div>
+        <div class="law-content">
+            5000 грантов ежегодно для студентов. Покрытие до 100% стоимости обучения в топ-университетах Империи. Отбор по результатам единого экзамена.
+        </div>
+        <div class="law-status active">✓ Действует</div>
+    </div>
+
+    <div class="law-card">
+        <div class="law-header">
+            <div class="law-icon">⚡</div>
+            <div>
+                <div class="law-title">Реформа #4127-098 — Экспресс-суд</div>
+                <div class="law-date">10.11.4127 • Augof Kronos</div>
+            </div>
+        </div>
+        <div class="law-content">
+            Введение системы экспресс-судов для дел до 50 000 ₭. Онлайн-заседания, упрощённая процедура, решение за 48 часов. Снижение нагрузки на основные суды.
+        </div>
+        <div class="law-status active">✓ Действует</div>
+    </div>
+
+    <div class="law-card">
+        <div class="law-header">
+            <div class="law-icon">🚀</div>
+            <div>
+                <div class="law-title">Указ #4127-052 — Космическая программа</div>
+                <div class="law-date">22.04.4127 • Augof Kronos</div>
+            </div>
+        </div>
+        <div class="law-content">
+            Начало строительства космодрома «Новый горизонт». Бюджет 2,4 трлн ₭. Запуск первого гражданского рейса на орбиту запланирован на 4132 год.
+        </div>
+        <div class="law-status pending">⏳ Строительство</div>
+    </div>
+
+    <div class="law-card">
+        <div class="law-header">
+            <div class="law-icon">💼</div>
+            <div>
+                <div class="law-title">Реформа #4126-087 — Налоговые каникулы для стартапов</div>
+                <div class="law-date">18.08.4126 • Augof Kronos</div>
+            </div>
+        </div>
+        <div class="law-content">
+            Стартапы в сфере технологий и экологии освобождаются от налогов на 2 года с момента регистрации. Упрощённая регистрация бизнеса онлайн за 15 минут.
+        </div>
+        <div class="law-status active">✓ Действует</div>
+    </div>
+
+    <div class="law-card">
+        <div class="law-header">
+            <div class="law-icon">🏥</div>
+            <div>
+                <div class="law-title">Указ #4126-024 — Программа «Здоровье нации»</div>
+                <div class="law-date">12.03.4126 • Augof Kronos</div>
+            </div>
+        </div>
+        <div class="law-content">
+            Бесплатная генетическая диагностика для всех граждан. AI-мониторинг здоровья 24/7. Цель — средняя продолжительность жизни 95 лет к 4135 году.
+        </div>
+        <div class="law-status active">✓ Действует</div>
+    </div>
+
+    <div class="law-card">
+        <div class="law-header">
+            <div class="law-icon">🌳</div>
+            <div>
+                <div class="law-title">Реформа #4125-091 — Зелёный щит</div>
+                <div class="law-date">01.01.4125 • Augof Kronos</div>
+            </div>
+        </div>
+        <div class="law-content">
+            Посадка 1 миллиарда деревьев за 10 лет (4125–4135). На данный момент посажено 680 миллионов. Программа полностью компенсирует CO₂ выбросы Империи.
+        </div>
+        <div class="law-status pending">⏳ 68% выполнено</div>
+    </div>
+</div>
+
+</div>
+
+<!-- ============ SCRIPTS ============ -->
+
+<script>
+// ---- PARTICLES ----
+const canvas = document.getElementById('particleCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = innerWidth; canvas.height = innerHeight;
+addEventListener('resize', () => { canvas.width = innerWidth; canvas.height = innerHeight; });
+
+class Particle {
+    constructor() {
+        this.x = Math.random()*canvas.width;
+        this.y = Math.random()*canvas.height;
+        this.size = Math.random()*2+0.8;
+        this.speedX = Math.random()*0.5-0.25;
+        this.speedY = Math.random()*0.5-0.25;
+        this.color = Math.random()>0.5?'rgba(102,126,234,0.4)':'rgba(118,75,162,0.4)';
+    }
+    update() {
+        this.x += this.speedX; this.y += this.speedY;
+        if(this.x>canvas.width) this.x=0;
+        if(this.x<0) this.x=canvas.width;
+        if(this.y>canvas.height) this.y=0;
+        if(this.y<0) this.y=canvas.height;
+    }
+    draw() {
+        ctx.fillStyle=this.color;
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+        ctx.fill();
+    }
+}
+const particles = Array.from({length:50}, ()=> new Particle());
+(function loop(){ ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach(p=>{p.update();p.draw();}); requestAnimationFrame(loop); })();
+
+// ---- TABS ----
+function switchTab(id, btn) {
+    document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.content-section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelector('.content-area').scrollTop=0;
+}
+
+// ---- CHATS ----
+function openChat(id) {
+    const room = document.getElementById('chat-'+id);
+    if(room) { room.classList.add('active'); room.querySelector('.chat-messages').scrollTop=99999; }
+}
+function closeChat() { document.querySelectorAll('.chat-room').forEach(r=>r.classList.remove('active')); }
+
+// ---- SETTINGS ----
+function openSettings() {
+    document.getElementById('overlayDark').classList.add('visible');
+    document.getElementById('settingsPanel').classList.add('open');
+}
+function closeSettings() {
+    document.getElementById('overlayDark').classList.remove('visible');
+    document.getElementById('settingsPanel').classList.remove('open');
+}
+
+// ---- LAWS ----
+function openLaws() {
+    closeSettings(); // close settings first
+    document.getElementById('overlayDark').classList.add('visible');
+    document.getElementById('lawsPanel').classList.add('open');
+}
+function closeLaws() {
+    document.getElementById('overlayDark').classList.remove('visible');
+    document.getElementById('lawsPanel').classList.remove('open');
+}
+
+// ---- THEME ----
+let darkMode = false;
+function toggleTheme() {
+    darkMode = !darkMode;
+    document.getElementById('appRoot').setAttribute('data-theme', darkMode?'dark':'light');
+    document.getElementById('themeToggle').classList.toggle('on', darkMode);
+    // also apply to chat rooms & settings (they're outside appRoot)
+    document.querySelectorAll('.chat-room, .settings-panel').forEach(el=>{
+        el.setAttribute('data-theme', darkMode?'dark':'light');
+    });
+    document.body.setAttribute('data-theme', darkMode?'dark':'light');
+}
+
+// ---- PROJECT JOIN ----
+function joinProject(name) {
+    alert(`✨ Заявка на вступление в проект "${name}" отправлена!\n\nМы свяжемся с вами в течение 3 рабочих дней.`);
+}
+
+// ---- SHOP CATEGORY ----
+function openShopCategory(category) {
+    const categoryNames = {
+        tech: 'TechVault',
+        fashion: 'LuxeWardrobe',
+        home: 'HomeHaven',
+        food: 'FreshMarket',
+        books: 'BookNest',
+        sports: 'ActiveLife',
+        beauty: 'GlowBeauty',
+        toys: 'ToyWonderland',
+        auto: 'AutoMasters',
+        music: 'SoundWave',
+        pets: 'PetParadise',
+        garden: 'GreenThumb',
+        art: 'ArtistryHub',
+        jewelry: 'DiamondLux',
+        office: 'OfficeHub'
+    };
+    alert(`🛍️ Открывается магазин: ${categoryNames[category]}\n\nВ разработке... Скоро здесь появится полный каталог товаров!`);
+}
+
+// ---- MAP ZOOM ----
+let mapScale = 1;
+let mapX = 0;
+let mapY = 0;
+let isDragging = false;
+let startX, startY;
+
+function zoomMap(factor) {
+    const img = document.getElementById('mapImage');
+    if (!img) return;
+    mapScale *= factor;
+    mapScale = Math.max(0.5, Math.min(mapScale, 3)); // limit zoom 0.5x - 3x
+    img.style.transform = `scale(${mapScale}) translate(${mapX}px, ${mapY}px)`;
+}
+
+function resetMap() {
+    const img = document.getElementById('mapImage');
+    if (!img) return;
+    mapScale = 1;
+    mapX = 0;
+    mapY = 0;
+    img.style.transform = 'scale(1) translate(0, 0)';
+}
+
+// Map dragging
+document.addEventListener('DOMContentLoaded', () => {
+    const img = document.getElementById('mapImage');
+    if (!img) return;
+    
+    img.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        startX = e.clientX - mapX;
+        startY = e.clientY - mapY;
+        img.style.cursor = 'grabbing';
+    });
+    
+    document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        mapX = e.clientX - startX;
+        mapY = e.clientY - startY;
+        img.style.transform = `scale(${mapScale}) translate(${mapX}px, ${mapY}px)`;
+    });
+    
+    document.addEventListener('mouseup', () => {
+        isDragging = false;
+        if (img) img.style.cursor = 'move';
+    });
+    
+    // Touch support
+    img.addEventListener('touchstart', (e) => {
+        isDragging = true;
+        const touch = e.touches[0];
+        startX = touch.clientX - mapX;
+        startY = touch.clientY - mapY;
+    });
+    
+    img.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        const touch = e.touches[0];
+        mapX = touch.clientX - startX;
+        mapY = touch.clientY - startY;
+        img.style.transform = `scale(${mapScale}) translate(${mapX}px, ${mapY}px)`;
+        e.preventDefault();
+    });
+    
+    img.addEventListener('touchend', () => {
+        isDragging = false;
+    });
+});
+</script>
+
+</body>
+</html>
